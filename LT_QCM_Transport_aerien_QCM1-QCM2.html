@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QCM Transport aérien</title>
+<style>
+  :root { --texte:#0F2A1D; --sapin:#1A5C38; --rouge:#C62828; --vert-ok:#1F7A52; --fond-ok:#e7f4ec; --fond-ko:#fbeaea; --filet:#cfd8d2; --gris:#5d6f64; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--texte); font-family: Verdana, "DejaVu Sans", sans-serif; font-size:17px; line-height:1.5; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 22px 16px 30px; }
+  header { display:flex; align-items:center; gap:14px; border-bottom: 3px solid var(--sapin); padding-bottom: 12px; margin-bottom: 18px; }
+  header img { width: 52px; height: auto; }
+  header .marque { font-size: 13px; color: var(--gris); letter-spacing: .5px; }
+  header h1 { margin: 0; font-size: 22px; color: var(--sapin); line-height:1.2; }
+  .progres { display:flex; justify-content:space-between; font-size: 13px; color: var(--gris); margin-bottom: 6px; }
+  .barre { height: 6px; background: #e3e9e5; border-radius: 3px; overflow: hidden; margin-bottom: 22px; }
+  .barre div { height: 100%; width: 0; background: var(--sapin); transition: width .3s; }
+  .question { font-size: 19px; font-weight: bold; margin: 0 0 18px; white-space: pre-line; }
+  .question::after { content:""; display:block; width:48px; border-top: 3px solid var(--rouge); margin-top: 10px; }
+  .choix { display:flex; flex-direction:column; gap: 10px; }
+  .choix button { text-align:left; font: inherit; color: var(--texte); background:#fff; border: 1.5px solid var(--filet); border-radius: 8px; padding: 13px 16px; cursor:pointer; display:flex; gap:12px; align-items:flex-start; }
+  .choix button:hover:not(:disabled) { border-color: var(--sapin); }
+  .choix button .l { font-weight:bold; color: var(--sapin); min-width: 20px; }
+  .choix button:disabled { cursor: default; }
+  .choix button.ok { background: var(--fond-ok); border-color: var(--vert-ok); }
+  .choix button.ko { background: var(--fond-ko); border-color: var(--rouge); }
+  .retour { margin-top: 18px; padding-left: 14px; border-left: 3px solid var(--sapin); display:none; }
+  .retour.ko { border-left-color: var(--rouge); }
+  .retour .exp { white-space: pre-line; }
+  .retour .titre { font-weight: bold; color: var(--rouge); }
+  .retour .titre:empty { display: none; }
+  .retour.okk .titre { color: var(--vert-ok); }
+  .retour.ko .titre { color: var(--rouge); }
+  .actions { margin-top: 22px; text-align: right; }
+  .btn { font: inherit; font-weight: bold; background: var(--sapin); color:#fff; border: none; border-radius: 8px; padding: 12px 24px; cursor:pointer; }
+  .btn:hover { background: #1F7A52; }
+  .btn[hidden] { display:none; }
+  .resultat { text-align:center; padding-top: 10px; }
+  .resultat .score { font-size: 56px; font-weight: bold; color: var(--sapin); line-height:1.1; }
+  .resultat .sur { color: var(--gris); margin-bottom: 14px; }
+  .resultat .msg { font-size: 18px; margin-bottom: 22px; }
+  @media (max-width: 520px) { body { font-size: 16px; } .question { font-size: 17px; } header h1 { font-size: 19px; } }
+  .qcm + .qcm { margin-top: 160px; padding-top: 120px; border-top: 8px solid #E7B008; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="qcm" id="qcm1">
+    <header><div><div class="marque">Licence Transport Formation · Transport aérien</div><h1>QCM 1 · La responsabilité du transporteur aérien</h1></div></header>
+    <div id="zone1"></div>
+  </section>
+  <section class="qcm" id="qcm2">
+    <header><div><div class="marque">Licence Transport Formation · Transport aérien</div><h1>QCM 2 · La LTA, le groupage, la sûreté et la tarification</h1></div></header>
+    <div id="zone2"></div>
+  </section>
+</div>
+<script>
+
+const POINTS = 2, LETTRES = ["A","B","C","D"];
+function melange(t) { for (let k = t.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [t[k], t[j]] = [t[j], t[k]]; } return t; }
+
+function creerQCM(zone, QUESTIONS, messages) {
+  let ordre = [], i = 0, score = 0;
+
+  function demarrer() {
+    ordre = melange(QUESTIONS.map(q => {
+      const idx = melange([0, 1, 2, 3]);
+      return { q: q.q, e: q.e, u: q.u, r: idx.map(n => q.r[n]), b: idx.indexOf(q.b) };
+    }));
+    i = 0; score = 0; afficher();
+  }
+
+  function afficher() {
+    const Q = ordre[i], n = ordre.length;
+    zone.innerHTML = `
+      <div class="progres"><span>Question ${i + 1} / ${n}</span><span>${score} / ${n * POINTS} points</span></div>
+      <div class="barre"><div style="width:${(i / n) * 100}%"></div></div>
+      <p class="question"></p>
+      <div class="choix"></div>
+      <div class="retour"><div class="titre"></div><div class="exp"></div></div>
+      <div class="actions"><button class="btn suivant" hidden>${i + 1 < n ? "Question suivante" : "Voir mon résultat"}</button></div>`;
+    zone.querySelector(".question").textContent = Q.q;
+    const choix = zone.querySelector(".choix");
+    Q.r.forEach((txt, k) => {
+      const b = document.createElement("button");
+      b.innerHTML = `<span class="l">${LETTRES[k]}.</span><span></span>`;
+      b.lastChild.textContent = txt;
+      b.onclick = () => repondre(k);
+      choix.appendChild(b);
+    });
+  }
+
+  function repondre(k) {
+    const Q = ordre[i], btns = zone.querySelectorAll(".choix button"), ret = zone.querySelector(".retour");
+    btns.forEach(b => b.disabled = true);
+    btns[Q.b].classList.add("ok");
+    if (k === Q.b) {
+      score += POINTS;
+      ret.className = "retour okk";
+    } else {
+      btns[k].classList.add("ko");
+      ret.className = "retour ko";
+    }
+    const faux = (k !== Q.b);
+    ret.querySelector(".titre").textContent = faux ? "Mauvaise réponse" : "";
+    ret.querySelector(".exp").textContent = Q.e;
+    if (faux || Q.u) ret.style.display = "block";
+    zone.querySelector(".progres span:last-child").textContent = `${score} / ${ordre.length * POINTS} points`;
+    const s = zone.querySelector(".suivant");
+    s.hidden = false;
+    s.onclick = () => { i++; i < ordre.length ? afficher() : resultat(); };
+  }
+
+  function resultat() {
+    const total = ordre.length * POINTS, pct = score / total;
+    const msg = pct >= 0.8 ? messages[0] : pct >= 0.5 ? messages[1] : messages[2];
+    zone.innerHTML = `
+      <div class="barre"><div style="width:100%"></div></div>
+      <div class="resultat">
+        <div class="score">${score}</div><div class="sur">sur ${total} points</div>
+        <div class="msg"></div>
+        <button class="btn recommencer">Recommencer ce QCM</button>
+      </div>`;
+    zone.querySelector(".msg").textContent = msg;
+    zone.querySelector(".recommencer").onclick = demarrer;
+  }
+
+  demarrer();
+}
+
+const QCM1 = [{"q": "Quel document matérialise le contrat de transport aérien ?", "r": ["la lettre de transport aérien (LTA)", "le connaissement", "la lettre de voiture CMR", "le bon de livraison"], "b": 0, "e": "Le contrat est matérialisé par la lettre de transport aérien, ou AWB (air waybill).", "u": false}, {"q": "Quelle convention de 1999 régit le transport aérien international de marchandises pour les États qui l'ont ratifiée, dont la France ?", "r": ["la convention de Genève (CMR)", "la convention de Bruxelles", "la convention de Rotterdam", "la convention de Montréal"], "b": 3, "e": "La convention de Montréal (1999) s'applique aux États qui l'ont ratifiée. La convention de Varsovie (1929) s'applique lorsque Montréal ne s'applique pas.", "u": false}, {"q": "Qu'est-ce que le vol camionné ?", "r": ["le transport d'un camion à bord d'un avion cargo", "une marchandise remise à un transporteur aérien et acheminée par la route entre deux aéroports, sous couvert de la LTA", "le préacheminement routier jusqu'à l'aéroport, sur instruction du donneur d'ordre", "un retard de livraison causé par un camion"], "b": 1, "e": "Dans le vol camionné, le trajet routier entre deux aéroports est effectué sous couvert de la LTA.", "u": false}, {"q": "Quel régime juridique s'applique au préacheminement terrestre effectué sur instruction du donneur d'ordre ?", "r": ["celui du transport terrestre (contrat type, CMR)", "celui du transport aérien", "celui du transport maritime", "aucun régime particulier"], "b": 0, "e": "Les trajets terrestres avant et après l'aéroport relèvent du régime du transport terrestre.", "u": false}, {"q": "Pendant quelle période le transporteur aérien est-il responsable des pertes, avaries et retards ?", "r": ["uniquement pendant le vol", "depuis la commande jusqu'au paiement de la facture", "uniquement jusqu'au chargement dans l'avion", "pendant la période où la marchandise est sous sa garde"], "b": 3, "e": "Le transporteur répond de la marchandise pendant la période où elle est sous sa garde.", "u": false}, {"q": "Selon la convention de Montréal, lequel de ces cas exonère le transporteur pour une marchandise ?", "r": ["une panne de l'avion", "un emballage défectueux fait par une personne autre que le transporteur", "une erreur de chargement de son personnel", "la grève de son personnel"], "b": 1, "e": "Les causes d'exonération sont la faute de la victime, la nature ou le vice propre de la marchandise, l'emballage défectueux, le fait de guerre et l'acte de l'autorité publique.", "u": false}, {"q": "En cas de dommage non apparent, la protestation écrite doit être adressée au transporteur dans un délai de :", "r": ["3 jours", "7 jours", "21 jours", "14 jours"], "b": 3, "e": "14 jours à compter de la réception de la marchandise. Le délai de 21 jours concerne le retard.", "u": false}, {"q": "En cas de retard, la protestation écrite doit être adressée au transporteur dans un délai de :", "r": ["14 jours", "21 jours", "30 jours", "2 ans"], "b": 1, "e": "21 jours à compter de la mise à disposition de la marchandise.", "u": false}, {"q": "Au bout de combien de temps l'action contre le transporteur aérien est-elle prescrite ?", "r": ["2 ans", "6 mois", "1 an", "5 ans"], "b": 0, "e": "La prescription est de 2 ans, à compter de l'arrivée à destination.", "u": false}, {"q": "Quel est le plafond d'indemnisation par kilogramme de la convention de Montréal, depuis le 28 décembre 2024 ?", "r": ["17 DTS", "26 DTS", "22 DTS", "16,5837 DTS"], "b": 1, "e": "Le plafond est de 26 DTS par kilogramme depuis le 28 décembre 2024.", "u": false}, {"q": "Quel est le plafond d'indemnisation par kilogramme de la convention de Varsovie ?", "r": ["26 DTS", "22 DTS", "16,5837 DTS", "250 DTS"], "b": 2, "e": "16,5837 DTS par kilogramme, soit 250 francs Poincaré convertis en DTS.", "u": false}, {"q": "Que signifie DTS ?", "r": ["droit de transport standard", "document de transit simplifié", "dépôt de titre sécurisé", "droit de tirage spécial"], "b": 3, "e": "Le DTS est l'unité de compte du Fonds monétaire international.", "u": false}, {"q": "Les plafonds de la convention de Montréal sont :", "r": ["des plafonds de responsabilité, pas des indemnités forfaitaires", "des indemnités forfaitaires versées dans tous les cas", "des montants minimaux garantis", "des montants fixés librement par le transporteur"], "b": 0, "e": "Le transporteur indemnise le dommage prouvé, dans la limite du plafond.", "u": false}, {"q": "Comment l'expéditeur peut-il élever le plafond d'indemnisation ?", "r": ["par une déclaration spéciale d'intérêt à la livraison", "par une protestation écrite sous 14 jours", "par une réserve du destinataire sur la LTA", "par un second exemplaire de la LTA"], "b": 0, "e": "Le transporteur indemnise alors jusqu'à la somme déclarée, moyennant un supplément éventuel.", "u": false}, {"q": "La limite d'indemnisation pour retard est :", "r": ["supérieure à celle des dommages", "égale à la moitié de celle des dommages", "égale à celle applicable aux dommages", "inexistante"], "b": 2, "e": "Pour les marchandises, le même plafond s'applique à la perte, à l'avarie et au retard.", "u": false}, {"q": "Un colis de 100 kg brut, d'une valeur de 4 000,00 €, est perdu (convention de Montréal, sans déclaration spéciale d'intérêt). 1 DTS = 1,20 €. Quelle indemnité est due ?", "r": ["4 000,00 €", "2 600,00 €", "3 120,00 €", "2 640,00 €"], "b": 2, "e": "Plafond : 26 × 100 = 2 600 DTS, soit 2 600 × 1,20 = 3 120,00 €.\nSans déclaration spéciale d'intérêt, le transporteur ne paie pas plus que ce plafond, même si la marchandise vaut 4 000,00 €.", "u": true}, {"q": "Sous la convention de Varsovie, les plafonds peuvent être écartés en cas de :", "r": ["simple retard", "emballage fragile", "dol ou de faute équivalente au dol (faute inexcusable)", "erreur sur la LTA"], "b": 2, "e": "En cas de faute inexcusable, le plafond de Varsovie est écarté.", "u": false}, {"q": "Un colis de 100 kg brut, d'une valeur de 2 000,00 €, est perdu (convention de Montréal, sans déclaration spéciale d'intérêt). 1 DTS = 1,20 €. Quelle indemnité est due ?", "r": ["3 120,00 €", "2 600,00 €", "2 400,00 €", "2 000,00 €"], "b": 3, "e": "Plafond : 26 × 100 = 2 600 DTS, soit 2 600 × 1,20 = 3 120,00 €.\nL'indemnité est le plus petit des deux montants : la valeur de la marchandise (2 000,00 €) est inférieure au plafond.", "u": true}, {"q": "Un colis de 120 kg brut, d'une valeur de 5 000,00 €, est perdu (convention de Montréal). L'expéditeur avait fait une déclaration spéciale d'intérêt de 5 000,00 €. 1 DTS = 1,25 €. Quelle indemnité est due ?", "r": ["3 900,00 €", "5 000,00 €", "3 120,00 €", "6 250,00 €"], "b": 1, "e": "La déclaration spéciale d'intérêt relève le plafond : le transporteur indemnise jusqu'à la somme déclarée, soit 5 000,00 €.\nSans cette déclaration, l'indemnité aurait été de 26 × 120 × 1,25 = 3 900,00 €.", "u": true}, {"q": "Qui dispose d'un droit d'action contre le transporteur aérien ?", "r": ["uniquement l'expéditeur", "uniquement le transporteur routier du préacheminement", "l'expéditeur et le destinataire figurant sur la LTA", "le commissionnaire de transport seul"], "b": 2, "e": "L'expéditeur et le destinataire figurant sur la LTA disposent d'un droit d'action contre le transporteur.", "u": false}];
+const QCM2 = [{"q": "La LTA est avant tout :", "r": ["la preuve du contrat de transport", "un titre négociable représentant la marchandise", "une facture commerciale", "un certificat de sûreté"], "b": 0, "e": "La LTA prouve le contrat et accompagne la marchandise.", "u": false}, {"q": "Quelle affirmation sur la LTA est exacte ?", "r": ["elle est négociable comme un connaissement maritime", "elle n'est pas un titre négociable", "elle représente la marchandise en transit", "elle est toujours un titre de propriété"], "b": 1, "e": "À la différence du connaissement maritime, la LTA ne représente pas la marchandise.", "u": false}, {"q": "Que se passe-t-il si aucune LTA n'est établie ?", "r": ["le contrat est nul", "le transporteur n'est plus responsable", "le contrat reste valable", "la marchandise est saisie"], "b": 2, "e": "L'absence de LTA n'a aucune incidence sur la validité du contrat.", "u": false}, {"q": "Qui émet la H AWB (house air waybill) ?", "r": ["la compagnie aérienne, pour tout le lot", "le groupeur, pour chaque envoi", "la douane", "le destinataire"], "b": 1, "e": "Le groupeur émet une H AWB en son nom pour chaque envoi du lot.", "u": false}, {"q": "Un groupeur new-yorkais regroupe 3 envois à destination d'Amsterdam. Combien de H AWB et de M AWB sont émises ?", "r": ["1 H AWB et 3 M AWB", "3 H AWB et 3 M AWB", "3 H AWB et 1 M AWB", "1 H AWB et 1 M AWB"], "b": 2, "e": "3 H AWB (une par envoi) et 1 M AWB (pour tout le lot).", "u": true}, {"q": "Qu'est-ce qu'un agent habilité ?", "r": ["un transporteur aérien désigné pour les vols vers l'Union européenne", "une entreprise agréée par l'État pour sécuriser du fret pour le compte d'un transporteur aérien ou d'un autre agent habilité", "un expéditeur qui contrôle lui-même son fret à l'origine", "un douanier affecté à l'aéroport"], "b": 1, "e": "L'agent habilité est agréé par l'État pour sécuriser le fret.", "u": false}, {"q": "Qu'est-ce qu'un chargeur connu ?", "r": ["une entreprise qui transporte le fret par route", "un transporteur aérien de pays tiers", "un expéditeur agréé par l'État qui sécurise son fret à l'origine", "un commissionnaire en douane"], "b": 2, "e": "Le chargeur connu remplace l'ancien « expéditeur connu ».", "u": false}, {"q": "À compter de quelle date l'agrément de transporteur agréé est-il obligatoire pour transporter du fret sécurisé ?", "r": ["le 1er janvier 2025", "le 1er janvier 2027", "le 1er juillet 2026", "le 1er janvier 2030"], "b": 1, "e": "À compter du 1er janvier 2027, toute entreprise qui transporte du fret sécurisé doit détenir cet agrément.", "u": false}, {"q": "Laquelle de ces opérations relève de l'assistance en escale « fret et poste » ?", "r": ["le contrôle du trafic aérien", "le ravitaillement en carburant de l'avion", "la manipulation physique du fret", "le nettoyage de la cabine"], "b": 2, "e": "Elle comprend la manipulation du fret, le traitement des documents, les formalités douanières et le transport du fret sur les aires de trafic.", "u": false}, {"q": "Quelle est la règle IATA entre le volume et le poids ?", "r": ["1 dm³ = 1 kg", "10 dm³ = 1 kg", "1 m³ = 1 tonne", "6 dm³ = 1 kg"], "b": 3, "e": "6 dm³ = 1 kg, soit 1 tonne = 6 m³. La règle 1 m³ = 1 tonne est celle du fret maritime.", "u": false}, {"q": "Le poids taxable est :", "r": ["toujours le poids réel", "toujours le poids volumétrique", "le plus élevé du poids réel et du poids volumétrique", "la moyenne des deux poids"], "b": 2, "e": "On retient le plus élevé des deux poids.", "u": false}, {"q": "Comment calcule-t-on le poids volumétrique en kilogrammes ?", "r": ["volume en cm³ ÷ 1 000", "volume en cm³ × 6 000", "volume en m³ × 6", "volume en cm³ ÷ 6 000"], "b": 3, "e": "Poids volumétrique (kg) = volume en cm³ ÷ 6 000.\nEn m³ : volume en m³ ÷ 6 = poids en tonnes.", "u": false}, {"q": "Un colis de 60 cm × 50 cm × 40 cm pèse 10 kg. Quel est son poids taxable ?", "r": ["20 kg", "10 kg", "120 kg", "2 kg"], "b": 0, "e": "Volume : 60 × 50 × 40 = 120 000 cm³. Poids volumétrique : 120 000 ÷ 6 000 = 20 kg.\n20 kg est supérieur à 10 kg : le poids taxable est 20 kg.", "u": true}, {"q": "4 colis identiques de 50 cm × 40 cm × 30 cm pèsent 8 kg chacun. Quel est le poids taxable de l'envoi ?", "r": ["32 kg", "24 kg", "8 kg", "40 kg"], "b": 3, "e": "Volume : 50 × 40 × 30 × 4 = 240 000 cm³, soit 240 000 ÷ 6 000 = 40 kg.\nPoids réel : 4 × 8 = 32 kg. Le plus élevé est 40 kg.", "u": true}, {"q": "Un poids volumétrique de 30,94 kg est arrondi à :", "r": ["30,5 kg", "31,0 kg", "30,9 kg", "30,0 kg"], "b": 1, "e": "L'arrondi se fait au demi-kilogramme supérieur.", "u": false}, {"q": "Le tarif général (GCR) est :", "r": ["un tarif entre deux aéroports, indépendant de la nature des marchandises", "un tarif qui dépend de la nature de chaque marchandise", "un tarif réservé aux conteneurs maritimes", "un tarif fixé uniquement par la douane"], "b": 0, "e": "Il est établi pour une relation aéroport-aéroport et se présente par tranches de poids.", "u": false}, {"q": "Tranche de 100 à 299 kg : 2,00 € par kg. Quel est le fret d'un envoi de 180 kg taxables ?", "r": ["360,00 €", "450,00 €", "342,00 €", "288,00 €"], "b": 0, "e": "180 × 2,00 = 360,00 €.", "u": true}, {"q": "Minimum de perception : 90,00 €. Un envoi de 20 kg taxables au tarif de 2,50 € par kg est facturé :", "r": ["50,00 €", "40,00 €", "20,00 €", "90,00 €"], "b": 3, "e": "20 × 2,50 = 50,00 €, inférieur au minimum : la compagnie facture 90,00 €.", "u": true}, {"q": "Tarif : 1,90 € par kg de 300 à 499 kg ; 1,60 € par kg à partir de 500 kg. Un envoi de 430 kg taxables est facturé :", "r": ["800,00 €", "817,00 €", "688,00 €", "860,00 €"], "b": 0, "e": "430 × 1,90 = 817,00 €.\n500 × 1,60 = 800,00 € : la compagnie applique le prix le plus avantageux (payant pour 500 kg).", "u": true}, {"q": "Fret : 528,00 €. Surcharge carburant : 52,80 €. Surcharge sûreté : 31,68 €. Taxe LTA : 25,00 €. Quel est le total ?", "r": ["608,00 €", "585,48 €", "612,48 €", "637,48 €"], "b": 3, "e": "528,00 + 52,80 + 31,68 + 25,00 = 637,48 €.", "u": true}];
+const MILIEU = "Résultat correct. Relisez le cours sur les points où vous vous êtes trompé.";
+creerQCM(document.getElementById("zone1"), QCM1, [
+  "Très bon résultat, vous maîtrisez la responsabilité du transporteur aérien.",
+  MILIEU,
+  "Résultat insuffisant. Reprenez le cours « La responsabilité du transporteur aérien » avant de recommencer."]);
+creerQCM(document.getElementById("zone2"), QCM2, [
+  "Très bon résultat, vous maîtrisez la lettre de transport aérien, le groupage, la sûreté et la tarification.",
+  MILIEU,
+  "Résultat insuffisant. Reprenez les cours « La lettre de transport aérien, le groupage et la sûreté du fret » et « La tarification du fret aérien » avant de recommencer."]);
+</script>
+</body>
+</html>
