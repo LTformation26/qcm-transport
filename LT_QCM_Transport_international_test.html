@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QCM Le transport international</title>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Open+Sans:wght@400;600;700&display=swap");
+  :root { --texte:#0F2A1D; --sapin:#1A5C38; --rouge:#C62828; --vert-ok:#1F7A52; --fond-ok:#e7f4ec; --fond-ko:#fbeaea; --filet:#cfd8d2; --gris:#5d6f64; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--texte); font-family: "Open Sans", Arial, sans-serif; font-size:21px; line-height:1.5; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 22px 16px 12px; }
+  header { display:flex; align-items:center; gap:14px; border-bottom: 3px solid var(--sapin); padding-bottom: 12px; margin-bottom: 18px; }
+  header img { width: 52px; height: auto; }
+  header .marque { font-size: 17px; color: var(--gris); letter-spacing: .5px; }
+  header h1 { margin: 0; font-family: "Sora", Arial, sans-serif; font-size: 22px; color: var(--sapin); line-height:1.2; }
+  .progres { display:flex; justify-content:space-between; font-size: 17px; color: var(--gris); margin-bottom: 6px; }
+  .barre { height: 6px; background: #e3e9e5; border-radius: 3px; overflow: hidden; margin-bottom: 22px; }
+  .barre div { height: 100%; width: 0; background: var(--sapin); transition: width .3s; }
+  .question { font-family: "Sora", Arial, sans-serif; line-height: 1.35; font-size: 26px; font-weight: bold; margin: 0 0 18px; white-space: pre-line; }
+  .question::after { content:""; display:block; width:48px; border-top: 3px solid var(--rouge); margin-top: 10px; }
+  .choix { display:flex; flex-direction:column; gap: 10px; }
+  .choix button { text-align:left; font: inherit; color: var(--texte); background:#fff; border: 1.5px solid var(--filet); border-radius: 8px; padding: 13px 16px; cursor:pointer; display:flex; gap:12px; align-items:flex-start; }
+  .choix button:hover:not(:disabled) { border-color: var(--sapin); }
+  .choix button .l { font-weight:bold; color: var(--sapin); min-width: 26px; }
+  .choix button:disabled { cursor: default; }
+  .choix button.ok { background: var(--fond-ok); border-color: var(--vert-ok); }
+  .choix button.ko { background: var(--fond-ko); border-color: var(--rouge); }
+  .retour { margin-top: 18px; padding-left: 14px; border-left: 3px solid var(--sapin); display:none; }
+  .retour.ko { border-left-color: var(--rouge); }
+  .retour .exp { white-space: pre-line; }
+  .retour .titre { font-weight: bold; color: var(--rouge); }
+  .retour .titre:empty { display: none; }
+  .retour.okk .titre { color: var(--vert-ok); }
+  .retour.ko .titre { color: var(--rouge); }
+  .actions { margin-top: 22px; text-align: right; }
+  .btn { font: inherit; font-weight: bold; background: var(--sapin); color:#fff; border: none; border-radius: 8px; padding: 12px 24px; cursor:pointer; }
+  .btn:hover { background: #1F7A52; }
+  .btn[hidden] { display:none; }
+  .resultat { text-align:center; padding-top: 10px; }
+  .resultat .score { font-size: 56px; font-weight: bold; color: var(--sapin); line-height:1.1; }
+  .resultat .sur { color: var(--gris); margin-bottom: 14px; }
+  .resultat .msg { font-size: 21px; margin-bottom: 22px; }
+  @media (max-width: 520px) { body { font-size: 18px; } .question { font-size: 21px; } header h1 { font-size: 19px; } header .marque, .progres { font-size: 15px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="marque">Licence Transport Formation · Transport international</div><h1>QCM Le transport international</h1></div>
+  </header>
+  <div id="zone"></div>
+</div>
+<script>
+const QUESTIONS = [
+  {"q": "La convention CMR s'applique au contrat de transport :", "r": ["de marchandises par route, à titre onéreux, entre deux pays différents dont l'un au moins est signataire", "de marchandises par route, à titre onéreux, entre deux villes d'un même pays signataire", "de voyageurs par autocar, à titre onéreux, entre deux pays différents dont l'un au moins est signataire", "de marchandises par mer, à titre onéreux, entre deux ports situés dans des pays signataires"], "b": 0, "e": "La convention CMR (Genève, 19 mai 1956) régit le transport international de marchandises par route, à titre onéreux. Il suffit que l'un des deux pays, celui de prise en charge ou celui de livraison, soit signataire.", "u": true},
+  {"q": "La lettre de voiture CMR est établie en :", "r": ["un exemplaire original", "deux exemplaires originaux", "trois exemplaires originaux", "cinq exemplaires originaux"], "b": 2, "e": "Le premier exemplaire est remis à l'expéditeur, le deuxième accompagne la marchandise et le troisième est conservé par le transporteur.", "u": true},
+  {"q": "Selon la CMR, le transporteur répond des pertes et avaries survenues :", "r": ["entre le départ du véhicule et le passage de la frontière", "entre la prise en charge et la livraison de la marchandise", "uniquement pendant les temps de conduite du véhicule", "entre la commande du client et l'émission de la facture"], "b": 1, "e": "Le transporteur répond de la marchandise depuis sa prise en charge jusqu'à sa livraison.", "u": false},
+  {"q": "Selon la CMR, le transporteur est déchargé de sa responsabilité lorsque le dommage provient :", "r": ["d'une défectuosité de son véhicule", "d'une faute de son conducteur", "d'une faute de son sous-traitant", "d'un vice propre de la marchandise"], "b": 3, "e": "Le transporteur peut invoquer le vice propre de la marchandise, la faute de l'ayant droit ou des circonstances inévitables. Il ne peut jamais invoquer la défectuosité de son véhicule.", "u": true},
+  {"q": "Selon la CMR, l'indemnité pour perte ou avarie est plafonnée à :", "r": ["8,33 DTS par kg de poids brut manquant ou avarié", "17 DTS par kg de poids brut manquant ou avarié", "20 € par kg de poids brut manquant ou avarié", "33 € par kg de poids brut manquant ou avarié"], "b": 0, "e": "Le plafond de la CMR est de 8,33 DTS par kilogramme de poids brut manquant ou avarié.", "u": false},
+  {"q": "Le DTS (droit de tirage spécial) est une unité de compte :", "r": ["fixée chaque année par la Commission européenne", "calculée par le FMI à partir d'un panier de devises", "indexée sur le cours mondial de l'or", "définie par les pays membres de la CEMT"], "b": 1, "e": "Le DTS est calculé par le Fonds monétaire international (FMI) à partir d'un panier de cinq devises : dollar, euro, yuan, yen et livre sterling. Sa valeur varie chaque jour.", "u": true},
+  {"q": "Selon la CMR, le plafond d'indemnisation ne s'applique plus en cas :", "r": ["de retard à la livraison", "d'absence d'assurance de la marchandise", "de dol ou de faute équivalente au dol", "de réserves du destinataire"], "b": 2, "e": "En cas de dol ou de faute équivalente au dol, le transporteur ne peut plus se prévaloir des limites de responsabilité.", "u": false},
+  {"q": "Selon la CMR, les réserves pour dommages apparents sont formulées :", "r": ["au plus tard au moment de la livraison", "dans les 3 jours suivant la livraison", "dans les 7 jours suivant la livraison", "dans les 21 jours suivant la livraison"], "b": 0, "e": "Les dommages apparents se constatent à la réception : les réserves sont formulées au plus tard au moment de la livraison.", "u": false},
+  {"q": "Selon la CMR, les réserves écrites pour dommages non apparents sont adressées dans un délai de :", "r": ["3 jours, dimanches et jours fériés non compris", "7 jours, dimanches et jours fériés non compris", "14 jours, dimanches et jours fériés non compris", "21 jours, dimanches et jours fériés non compris"], "b": 1, "e": "À ne pas confondre avec le transport national, où le délai est de 3 jours.", "u": true},
+  {"q": "Selon la CMR, en cas de retard à la livraison, la réserve écrite est adressée dans un délai de :", "r": ["3 jours", "7 jours", "21 jours", "60 jours"], "b": 2, "e": "Le délai de 21 jours court à compter de la mise à disposition de la marchandise au destinataire. Sans réserve écrite dans ce délai, aucune indemnité n'est due pour le retard.", "u": true},
+  {"q": "Lorsqu'un délai de livraison a été convenu, la marchandise peut être considérée comme perdue :", "r": ["7 jours après l'expiration de ce délai", "21 jours après l'expiration de ce délai", "60 jours après l'expiration de ce délai", "30 jours après l'expiration de ce délai"], "b": 3, "e": "La marchandise peut être considérée comme perdue 30 jours après l'expiration du délai convenu.", "u": false},
+  {"q": "Lorsqu'aucun délai de livraison n'a été convenu, la marchandise peut être considérée comme perdue :", "r": ["30 jours après la prise en charge", "60 jours après la prise en charge", "90 jours après la prise en charge", "120 jours après la prise en charge"], "b": 1, "e": "Sans délai convenu, la marchandise peut être considérée comme perdue 60 jours après sa prise en charge par le transporteur.", "u": false},
+  {"q": "La licence communautaire permet le transport de marchandises pour compte d'autrui :", "r": ["dans les seuls pays de l'Union européenne", "dans tous les pays membres de la CEMT", "dans tous les pays signataires de la CMR", "dans l'Espace économique européen et en Suisse"], "b": 3, "e": "L'Espace économique européen réunit les 27 pays de l'Union européenne, l'Islande, la Norvège et le Liechtenstein.", "u": true},
+  {"q": "Le document de licence communautaire présent à bord du véhicule est :", "r": ["l'original de la licence", "une copie conforme de la licence", "une photocopie simple de la licence", "un extrait du registre des transporteurs"], "b": 1, "e": "L'original de la licence est conservé au siège de l'entreprise. Chaque véhicule circule avec une copie conforme.", "u": true},
+  {"q": "La licence communautaire est délivrée pour une durée maximale de :", "r": ["10 ans renouvelable", "5 ans renouvelable", "3 ans renouvelable", "1 an renouvelable"], "b": 0, "e": "La licence communautaire est délivrée pour une durée maximale de 10 ans renouvelable.", "u": false},
+  {"q": "L'autorisation CEMT permet d'effectuer :", "r": ["des transports nationaux dans les pays membres", "des opérations de cabotage dans les pays membres", "des transports internationaux entre les pays membres", "des transports internationaux dans le monde entier"], "b": 2, "e": "L'autorisation CEMT couvre les transports internationaux entre pays membres. Elle ne permet pas le cabotage.", "u": true},
+  {"q": "Après un transport international à destination de la France, un transporteur non résident peut effectuer au maximum :", "r": ["1 opération de cabotage en 3 jours", "2 opérations de cabotage en 5 jours", "3 opérations de cabotage en 7 jours", "5 opérations de cabotage en 10 jours"], "b": 2, "e": "Le délai de 7 jours court à compter du déchargement complet des marchandises du transport international.", "u": true},
+  {"q": "Le transport international préalable ne s'est pas terminé en France et le véhicule y entre à vide. Le transporteur non résident peut effectuer :", "r": ["1 opération de cabotage, dans les 3 jours suivant l'entrée à vide", "2 opérations de cabotage, dans les 3 jours suivant l'entrée à vide", "3 opérations de cabotage, dans les 7 jours suivant l'entrée à vide", "aucune opération de cabotage sur le territoire français"], "b": 0, "e": "Dans ce cas, une seule opération est possible, dans les 3 jours suivant l'entrée à vide. Elle doit aussi être achevée dans les 7 jours suivant le déchargement du transport international.", "u": true},
+  {"q": "Après un cycle de cabotage en France, le délai de carence avant un nouveau cabotage en France avec le même véhicule est de :", "r": ["2 jours", "3 jours", "7 jours", "4 jours"], "b": 3, "e": "Le délai de carence est de 4 jours à compter de la fin du cabotage. Il s'applique au même véhicule, dans le même pays.", "u": true},
+  {"q": "Les opérations de cabotage sont réalisées avec :", "r": ["n'importe quel véhicule de l'entreprise", "un véhicule loué dans le pays d'accueil", "un véhicule immatriculé dans le pays d'accueil", "le véhicule moteur du transport international"], "b": 3, "e": "Le cabotage est réalisé avec le camion, ou le tracteur routier pour un ensemble de véhicules, qui a servi au transport international.", "u": false}
+];
+const POINTS = 2, LETTRES = ["A","B","C","D"];
+let ordre = [], i = 0, score = 0;
+const zone = document.getElementById("zone");
+
+function melange(t) { for (let k = t.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [t[k], t[j]] = [t[j], t[k]]; } return t; }
+
+function demarrer() {
+  ordre = melange(QUESTIONS.map((q, k) => {
+    const idx = melange([0, 1, 2, 3]);
+    return { q: q.q, e: q.e, u: q.u, r: idx.map(n => q.r[n]), b: idx.indexOf(q.b) };
+  }));
+  i = 0; score = 0; afficher();
+}
+
+function afficher() {
+  const Q = ordre[i], n = ordre.length;
+  zone.innerHTML = `
+    <div class="progres"><span>Question ${i + 1} / ${n}</span><span>${score} / ${n * POINTS} points</span></div>
+    <div class="barre"><div style="width:${(i / n) * 100}%"></div></div>
+    <p class="question"></p>
+    <div class="choix"></div>
+    <div class="retour"><div class="titre"></div><div class="exp"></div></div>
+    <div class="actions"><button class="btn" id="suivant" hidden>${i + 1 < n ? "Question suivante" : "Voir mon résultat"}</button></div>`;
+  zone.querySelector(".question").textContent = Q.q;
+  const choix = zone.querySelector(".choix");
+  Q.r.forEach((txt, k) => {
+    const b = document.createElement("button");
+    b.innerHTML = `<span class="l">${LETTRES[k]}.</span><span></span>`;
+    b.lastChild.textContent = txt;
+    b.onclick = () => repondre(k);
+    choix.appendChild(b);
+  });
+}
+
+function repondre(k) {
+  const Q = ordre[i], btns = zone.querySelectorAll(".choix button"), ret = zone.querySelector(".retour");
+  btns.forEach(b => b.disabled = true);
+  btns[Q.b].classList.add("ok");
+  if (k === Q.b) {
+    score += POINTS;
+    ret.className = "retour okk";
+  } else {
+    btns[k].classList.add("ko");
+    ret.className = "retour ko";
+  }
+  const faux = (k !== Q.b);
+  ret.querySelector(".titre").textContent = faux ? "Mauvaise réponse" : "";
+  ret.querySelector(".exp").textContent = Q.e;
+  if (faux || Q.u) ret.style.display = "block";
+  zone.querySelector(".progres span:last-child").textContent = `${score} / ${ordre.length * POINTS} points`;
+  const s = document.getElementById("suivant");
+  s.hidden = false;
+  s.onclick = () => { i++; i < ordre.length ? afficher() : resultat(); };
+}
+
+function resultat() {
+  const total = ordre.length * POINTS, pct = score / total;
+  const msg = pct >= 0.8 ? "Très bon résultat, vous maîtrisez le transport international."
+            : pct >= 0.5 ? "Résultat correct. Relisez le cours sur les points où vous vous êtes trompé."
+            : "Résultat insuffisant. Reprenez le cours « Le transport international » avant de recommencer.";
+  zone.innerHTML = `
+    <div class="barre"><div style="width:100%"></div></div>
+    <div class="resultat">
+      <div class="score">${score}</div><div class="sur">sur ${total} points</div>
+      <div class="msg">${msg}</div>
+      <button class="btn" id="recommencer">Recommencer le QCM</button>
+    </div>`;
+  document.getElementById("recommencer").onclick = demarrer;
+}
+
+demarrer();
+
+const cadre = document.querySelector(".wrap");
+function envoyerHauteur() { parent.postMessage({ type: "lt-qcm-hauteur", hauteur: Math.ceil(cadre.getBoundingClientRect().height) + 4 }, "*"); }
+new ResizeObserver(envoyerHauteur).observe(cadre);
+envoyerHauteur();
+</script>
+</body>
+</html>
