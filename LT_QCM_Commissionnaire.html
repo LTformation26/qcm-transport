@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QCM Le commissionnaire de transport</title>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Open+Sans:wght@400;600;700&display=swap");
+  :root { --texte:#0F2A1D; --sapin:#1A5C38; --rouge:#C62828; --vert-ok:#1F7A52; --fond-ok:#e7f4ec; --fond-ko:#fbeaea; --filet:#cfd8d2; --gris:#5d6f64; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--texte); font-family: "Open Sans", Arial, sans-serif; font-size:18px; line-height:1.5; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 22px 16px 12px; }
+  header { display:flex; align-items:center; gap:14px; margin-bottom: 14px; }
+  header img { width: 52px; height: auto; }
+  header .marque { font-size: 15px; color: var(--gris); letter-spacing: .5px; }
+  header h1 { margin: 0; font-family: "Sora", Arial, sans-serif; font-size: 20px; color: var(--sapin); line-height:1.2; }
+  .progres { display:flex; justify-content:space-between; font-size: 15px; color: var(--gris); margin-bottom: 6px; }
+  .barre { height: 6px; background: #e3e9e5; border-radius: 3px; overflow: hidden; margin-bottom: 22px; }
+  .barre div { height: 100%; width: 0; background: var(--sapin); transition: width .3s; }
+  .question { font-family: "Sora", Arial, sans-serif; line-height: 1.35; font-size: 21px; font-weight: bold; margin: 0 0 18px; white-space: pre-line; }
+  .question::after { content:""; display:block; width:48px; border-top: 3px solid var(--rouge); margin-top: 10px; }
+  .choix { display:flex; flex-direction:column; gap: 10px; }
+  .choix button { text-align:left; font: inherit; color: var(--texte); background:#fff; border: 1.5px solid var(--filet); border-radius: 8px; padding: 13px 16px; cursor:pointer; display:flex; gap:12px; align-items:flex-start; }
+  .choix button:hover:not(:disabled) { border-color: var(--sapin); }
+  .choix button .l { font-weight:bold; color: var(--sapin); min-width: 26px; }
+  .choix button:disabled { cursor: default; }
+  .choix button.ok { background: var(--fond-ok); border-color: var(--vert-ok); }
+  .choix button.ko { background: var(--fond-ko); border-color: var(--rouge); }
+  .retour { margin-top: 18px; padding-left: 14px; border-left: 3px solid var(--sapin); display:none; }
+  .retour.ko { border-left-color: var(--rouge); }
+  .retour .exp { white-space: pre-line; }
+  .retour .titre { font-weight: bold; color: var(--rouge); }
+  .retour .titre:empty { display: none; }
+  .retour.okk .titre { color: var(--vert-ok); }
+  .retour.ko .titre { color: var(--rouge); }
+  .actions { margin-top: 22px; text-align: right; }
+  .btn { font: inherit; font-weight: bold; background: var(--sapin); color:#fff; border: none; border-radius: 8px; padding: 12px 24px; cursor:pointer; }
+  .btn:hover { background: #1F7A52; }
+  .btn[hidden] { display:none; }
+  .resultat { text-align:center; padding-top: 10px; }
+  .resultat .score { font-size: 56px; font-weight: bold; color: var(--sapin); line-height:1.1; }
+  .resultat .sur { color: var(--gris); margin-bottom: 14px; }
+  .resultat .msg { font-size: 18px; margin-bottom: 22px; }
+  @media (max-width: 520px) { body { font-size: 16px; } .question { font-size: 18px; } header h1 { font-size: 18px; } header .marque, .progres { font-size: 14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="marque">Licence Transport Formation · Commission de transport</div><h1>QCM Le commissionnaire de transport</h1></div>
+  </header>
+  <div id="zone"></div>
+</div>
+<script>
+const QUESTIONS = [
+  {"q": "Un commissionnaire de transport agit :", "r": ["en son propre nom, pour le compte d'un commettant", "au nom et pour le compte d'un commettant", "en son propre nom et pour son propre compte", "au nom du transporteur, pour le compte du destinataire"], "b": 0, "e": "Le commissionnaire contracte en son propre nom avec les transporteurs, mais il agit pour le compte de son client, le commettant.", "u": false},
+  {"q": "Un industriel impose au commissionnaire le transporteur à utiliser. Pour cette opération, le commissionnaire agit en qualité de :", "r": ["mandataire", "commissionnaire, avec une obligation de résultat", "transporteur public", "courtier de fret"], "b": 0, "e": "Sans le libre choix du transporteur, il perd la qualité de commissionnaire pour cette opération et devient un simple mandataire.", "u": true},
+  {"q": "Le contrat type de commission de transport s'applique :", "r": ["à défaut de convention écrite entre les parties", "uniquement si les parties le mentionnent dans leur contrat", "à la place de toute convention écrite", "uniquement aux transports routiers"], "b": 0, "e": "Il est supplétif : il s'applique de plein droit en l'absence de convention écrite, quel que soit le mode de transport.", "u": true},
+  {"q": "Un commissionnaire réunit à quai les envois de six expéditeurs et remet un lot unique à un transporteur. Il réalise une opération :", "r": ["de groupage", "d'affrètement", "de bureau de ville", "de courtage de fret"], "b": 0, "e": "Le groupage consiste à réunir en un lot unique des envois provenant de plusieurs expéditeurs ou adressés à plusieurs destinataires.", "u": false},
+  {"q": "Dans une opération d'affrètement confiée par un commissionnaire, l'affrété est :", "r": ["le transporteur qui exécute l'opération", "le commissionnaire qui organise l'opération", "le commettant qui remet la marchandise", "le destinataire qui reçoit la marchandise"], "b": 0, "e": "L'affréteur est le commissionnaire. L'affrété est le transporteur auquel il confie l'exécution du transport.", "u": false},
+  {"q": "L'accès à la profession de commissionnaire de transport est subordonné :", "r": ["à la capacité professionnelle et à l'honorabilité", "à la capacité professionnelle et à la capacité financière", "à la capacité financière et à l'honorabilité", "à l'établissement et à la capacité financière"], "b": 0, "e": "La capacité financière et l'établissement concernent les transporteurs publics, pas les commissionnaires.", "u": true},
+  {"q": "Une entreprise de transport non inscrite au registre des commissionnaires réalise un chiffre d'affaires transport de 600 000 €. En cas de surcharge temporaire, elle peut sous-traiter jusqu'à :", "r": ["90 000 €", "60 000 €", "120 000 €", "150 000 €"], "b": 0, "e": "La limite est de 15 % du chiffre d'affaires annuel de transport : 600 000 × 15 % = 90 000 €.", "u": true},
+  {"q": "Selon le contrat type, le commissionnaire est tenu :", "r": ["d'une obligation de résultat", "d'une obligation de moyens", "d'une obligation de conseil, sans responsabilité sur le transport", "d'une obligation d'assurer la marchandise"], "b": 0, "e": "Le commissionnaire est présumé responsable de la bonne fin du transport. Il est tenu d'une obligation de résultat.", "u": false},
+  {"q": "Pour choisir ses substitués, le commissionnaire :", "r": ["n'a pas à recueillir l'accord du donneur d'ordre", "doit obtenir l'accord écrit du donneur d'ordre", "doit obtenir l'accord du destinataire", "doit retenir le transporteur le moins cher"], "b": 0, "e": "Il assume seul ce choix. Il doit en revanche s'assurer que le substitué est habilité à exécuter l'opération.", "u": false},
+  {"q": "Le commissionnaire souscrit une assurance pour la marchandise :", "r": ["sur ordre écrit du donneur d'ordre", "de sa propre initiative, pour chaque envoi", "lorsque la marchandise dépasse 5 000 € par tonne", "uniquement à la demande du transporteur"], "b": 0, "e": "Il agit alors en qualité de mandataire du donneur d'ordre. Sans ordre écrit, il ne souscrit pas d'assurance.", "u": true},
+  {"q": "Des emballages trop fragiles, choisis par l'expéditeur, cèdent pendant le transport. Le commissionnaire :", "r": ["peut s'exonérer en prouvant la faute de l'expéditeur", "reste tenu d'indemniser son client dans la limite de 20 € par kilogramme", "reste tenu d'indemniser son client dans la limite du prix de sa prestation", "ne peut s'exonérer que si le transporteur l'accepte"], "b": 0, "e": "Les causes d'exonération sont la force majeure, le vice propre de la marchandise et la faute de l'expéditeur ou du donneur d'ordre.", "u": false},
+  {"q": "Le transporteur affrété endommage la marchandise. Aucune déclaration n'a été souscrite et les limites du transporteur sont fixées par la réglementation. L'indemnité due par le commissionnaire est limitée :", "r": ["à celle encourue par le transporteur", "à 20 € par kilogramme, dans tous les cas", "au prix de la prestation de commission", "à la moitié du préjudice prouvé"], "b": 0, "e": "Du fait de ses substitués, le commissionnaire bénéficie des mêmes limites qu'eux. Les 20 € par kilogramme visent sa faute personnelle.", "u": true},
+  {"q": "Par sa faute personnelle, un commissionnaire cause la perte de 300 kg de marchandise, d'une valeur de 7 500 €, sur un envoi de 5 tonnes. L'indemnité est de :", "r": ["6 000 €", "7 500 €", "25 000 €", "1 500 €"], "b": 0, "e": "Les trois valeurs sont : 300 × 20 = 6 000 €, 5 × 5 000 = 25 000 € et un dommage de 7 500 €. La plus petite est retenue.", "u": true},
+  {"q": "Par la faute personnelle du commissionnaire, un envoi de 400 kg est entièrement perdu. Sa valeur est de 6 800 €. L'indemnité est de :", "r": ["2 000 €", "8 000 €", "6 800 €", "5 000 €"], "b": 0, "e": "Le plafond au kilogramme est de 8 000 € (400 × 20) et le plafond à la tonne de 2 000 € (0,4 × 5 000). La plus petite valeur est retenue.", "u": true},
+  {"q": "Un retard imputable au commissionnaire cause un préjudice prouvé de 1 400 €. Sa prestation a été facturée 520 € hors taxes. L'indemnité est limitée à :", "r": ["520 €", "1 400 €", "1 920 €", "880 €"], "b": 0, "e": "Pour un retard, l'indemnité ne peut pas dépasser le prix de la prestation, hors droits, taxes et frais divers.", "u": false},
+  {"q": "Pour remplacer le plafond d'indemnité prévu en cas de retard, le donneur d'ordre souscrit :", "r": ["une déclaration d'intérêt spécial à la livraison", "une déclaration de valeur", "une assurance de la marchandise", "une livraison contre remboursement"], "b": 0, "e": "La déclaration de valeur remplace les plafonds prévus pour les pertes et avaries. L'intérêt spécial à la livraison concerne le retard.", "u": true},
+  {"q": "Lors d'un transport routier intérieur, le destinataire constate une avarie. Il adresse la confirmation de ses réserves :", "r": ["au transporteur, dans les trois jours, jours fériés non compris", "au commissionnaire, dans les trois jours, jours fériés non compris", "au transporteur, dans les sept jours, jours fériés non compris", "au commissionnaire, dans un délai d'un an"], "b": 0, "e": "Les réserves relèvent du contrat de transport. La protestation motivée est adressée au transporteur, sous peine de forclusion.", "u": false},
+  {"q": "Assigné par son client pour une avarie survenue lors d'un transport routier intérieur, le commissionnaire peut exercer son recours contre le transporteur dans un délai :", "r": ["d'un mois à compter de l'action exercée contre lui", "de trois mois à compter de l'action exercée contre lui", "d'un mois à compter de la livraison", "de trois jours à compter de la livraison"], "b": 0, "e": "Ce délai court à compter de l'action exercée contre le commissionnaire, et non à compter de la livraison.", "u": false},
+  {"q": "Un client n'a pas payé deux factures anciennes. Le commissionnaire détient un nouvel envoi de ce client. Son privilège lui permet :", "r": ["de retenir cet envoi pour garantir les factures antérieures", "de retenir cet envoi uniquement pour le prix du transport en cours", "de devenir propriétaire de la marchandise", "d'exiger le paiement par le transporteur"], "b": 0, "e": "Le privilège de l'article L. 132-2 du Code de commerce garantit aussi les créances nées d'opérations antérieures.", "u": true},
+  {"q": "Une relation de commission à durée indéterminée dure depuis deux ans. Le préavis de résiliation est de :", "r": ["trois mois", "un mois", "deux mois", "six mois"], "b": 0, "e": "Le préavis est d'un mois jusqu'à six mois de relation, de deux mois au-delà et de trois mois à partir d'un an.", "u": false}
+];
+const POINTS = 2, LETTRES = ["A","B","C","D"];
+let ordre = [], i = 0, score = 0;
+const zone = document.getElementById("zone");
+
+function melange(t) { for (let k = t.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [t[k], t[j]] = [t[j], t[k]]; } return t; }
+
+function demarrer() {
+  ordre = melange(QUESTIONS.map((q, k) => {
+    const idx = melange([0, 1, 2, 3]);
+    return { q: q.q, e: q.e, u: q.u, r: idx.map(n => q.r[n]), b: idx.indexOf(q.b) };
+  }));
+  i = 0; score = 0; afficher();
+}
+
+function afficher() {
+  const Q = ordre[i], n = ordre.length;
+  zone.innerHTML = `
+    <div class="progres"><span>Question ${i + 1} / ${n}</span><span>${score} / ${n * POINTS} points</span></div>
+    <div class="barre"><div style="width:${(i / n) * 100}%"></div></div>
+    <p class="question"></p>
+    <div class="choix"></div>
+    <div class="retour"><div class="titre"></div><div class="exp"></div></div>
+    <div class="actions"><button class="btn" id="suivant" hidden>${i + 1 < n ? "Question suivante" : "Voir mon résultat"}</button></div>`;
+  zone.querySelector(".question").textContent = Q.q;
+  const choix = zone.querySelector(".choix");
+  Q.r.forEach((txt, k) => {
+    const b = document.createElement("button");
+    b.innerHTML = `<span class="l">${LETTRES[k]}.</span><span></span>`;
+    b.lastChild.textContent = txt;
+    b.onclick = () => repondre(k);
+    choix.appendChild(b);
+  });
+}
+
+function repondre(k) {
+  const Q = ordre[i], btns = zone.querySelectorAll(".choix button"), ret = zone.querySelector(".retour");
+  btns.forEach(b => b.disabled = true);
+  btns[Q.b].classList.add("ok");
+  if (k === Q.b) {
+    score += POINTS;
+    ret.className = "retour okk";
+  } else {
+    btns[k].classList.add("ko");
+    ret.className = "retour ko";
+  }
+  const faux = (k !== Q.b);
+  ret.querySelector(".titre").textContent = faux ? "Mauvaise réponse" : "";
+  ret.querySelector(".exp").textContent = Q.e;
+  if (faux || Q.u) ret.style.display = "block";
+  zone.querySelector(".progres span:last-child").textContent = `${score} / ${ordre.length * POINTS} points`;
+  const s = document.getElementById("suivant");
+  s.hidden = false;
+  s.onclick = () => { i++; i < ordre.length ? afficher() : resultat(); };
+}
+
+function resultat() {
+  const total = ordre.length * POINTS, pct = score / total;
+  const msg = pct >= 0.8 ? "Très bon résultat, vous maîtrisez le statut et la responsabilité du commissionnaire."
+            : pct >= 0.5 ? "Résultat correct. Relisez le cours sur les points où vous vous êtes trompé."
+            : "Résultat insuffisant. Reprenez les deux cours du module « Le commissionnaire de transport » avant de recommencer.";
+  zone.innerHTML = `
+    <div class="barre"><div style="width:100%"></div></div>
+    <div class="resultat">
+      <div class="score">${score}</div><div class="sur">sur ${total} points</div>
+      <div class="msg">${msg}</div>
+      <button class="btn" id="recommencer">Recommencer le QCM</button>
+    </div>`;
+  document.getElementById("recommencer").onclick = demarrer;
+}
+
+demarrer();
+
+const cadre = document.querySelector(".wrap");
+function envoyerHauteur() { parent.postMessage({ type: "lt-qcm-hauteur", hauteur: Math.ceil(cadre.getBoundingClientRect().height) + 4 }, "*"); }
+new ResizeObserver(envoyerHauteur).observe(cadre);
+envoyerHauteur();
+</script>
+</body>
+</html>
