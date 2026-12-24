@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QCM Les Incoterms 2020 n°2</title>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Open+Sans:wght@400;600;700&display=swap");
+  :root { --texte:#0F2A1D; --sapin:#1A5C38; --rouge:#C62828; --vert-ok:#1F7A52; --fond-ok:#e7f4ec; --fond-ko:#fbeaea; --filet:#cfd8d2; --gris:#5d6f64; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--texte); font-family: "Open Sans", Arial, sans-serif; font-size:18px; line-height:1.5; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 22px 16px 12px; }
+  header { display:flex; align-items:center; gap:14px; margin-bottom: 14px; }
+  header img { width: 52px; height: auto; }
+  header .marque { font-size: 15px; color: var(--gris); letter-spacing: .5px; }
+  header h1 { margin: 0; font-family: "Sora", Arial, sans-serif; font-size: 20px; color: var(--sapin); line-height:1.2; }
+  .progres { display:flex; justify-content:space-between; font-size: 15px; color: var(--gris); margin-bottom: 6px; }
+  .barre { height: 6px; background: #e3e9e5; border-radius: 3px; overflow: hidden; margin-bottom: 22px; }
+  .barre div { height: 100%; width: 0; background: var(--sapin); transition: width .3s; }
+  .question { font-family: "Sora", Arial, sans-serif; line-height: 1.35; font-size: 21px; font-weight: bold; margin: 0 0 18px; white-space: pre-line; }
+  .question::after { content:""; display:block; width:48px; border-top: 3px solid var(--rouge); margin-top: 10px; }
+  .choix { display:flex; flex-direction:column; gap: 10px; }
+  .choix button { text-align:left; font: inherit; color: var(--texte); background:#fff; border: 1.5px solid var(--filet); border-radius: 8px; padding: 13px 16px; cursor:pointer; display:flex; gap:12px; align-items:flex-start; }
+  .choix button:hover:not(:disabled) { border-color: var(--sapin); }
+  .choix button .l { font-weight:bold; color: var(--sapin); min-width: 26px; }
+  .choix button:disabled { cursor: default; }
+  .choix button.ok { background: var(--fond-ok); border-color: var(--vert-ok); }
+  .choix button.ko { background: var(--fond-ko); border-color: var(--rouge); }
+  .retour { margin-top: 18px; padding-left: 14px; border-left: 3px solid var(--sapin); display:none; }
+  .retour.ko { border-left-color: var(--rouge); }
+  .retour .exp { white-space: pre-line; }
+  .retour .titre { font-weight: bold; color: var(--rouge); }
+  .retour .titre:empty { display: none; }
+  .retour.okk .titre { color: var(--vert-ok); }
+  .retour.ko .titre { color: var(--rouge); }
+  .actions { margin-top: 22px; text-align: right; }
+  .btn { font: inherit; font-weight: bold; background: var(--sapin); color:#fff; border: none; border-radius: 8px; padding: 12px 24px; cursor:pointer; }
+  .btn:hover { background: #1F7A52; }
+  .btn[hidden] { display:none; }
+  .resultat { text-align:center; padding-top: 10px; }
+  .resultat .score { font-size: 56px; font-weight: bold; color: var(--sapin); line-height:1.1; }
+  .resultat .sur { color: var(--gris); margin-bottom: 14px; }
+  .resultat .msg { font-size: 18px; margin-bottom: 22px; }
+  @media (max-width: 520px) { body { font-size: 16px; } .question { font-size: 18px; } header h1 { font-size: 18px; } header .marque, .progres { font-size: 14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="marque">Licence Transport Formation · Incoterms</div><h1>QCM Les Incoterms 2020 n°2</h1></div>
+  </header>
+  <div id="zone"></div>
+</div>
+<script>
+const QUESTIONS = [
+  {"q": "Une vente est conclue FAS port de Marseille. Une machine, déposée le long du navire, est endommagée pendant son chargement à bord. Entre les parties, le dommage est supporté par :", "r": ["l'acheteur", "le vendeur, jusqu'à la mise à bord", "le vendeur, jusqu'au départ du navire", "le vendeur et l'acheteur, chacun pour moitié"], "b": 0, "e": "En FAS, les risques passent à l'acheteur lorsque la marchandise est placée le long du navire. Le chargement à bord a donc lieu à ses risques.", "u": false},
+  {"q": "Une société lyonnaise vend une machine EXW Lyon à un client brésilien. Les formalités de douane à l'exportation incombent :", "r": ["à l'acheteur", "au vendeur", "au transporteur, en son nom propre", "au vendeur et à l'acheteur, à parts égales"], "b": 0, "e": "EXW est la seule règle qui laisse les formalités d'exportation à la charge de l'acheteur. Pour une exportation, FCA est souvent mieux adaptée : le vendeur dédouane la marchandise dans son propre pays.", "u": true},
+  {"q": "Une vente est conclue FCA terminal de fret de Roissy. Le vendeur y achemine la marchandise avec son propre camion. Le déchargement de ce camion est :", "r": ["à la charge et aux risques de l'acheteur", "à la charge et aux risques du vendeur", "à la charge du vendeur et aux risques de l'acheteur", "à la charge de la compagnie aérienne, sans recours possible"], "b": 0, "e": "Lorsque le lieu convenu n'est pas l'établissement du vendeur, la marchandise est livrée sur le véhicule du vendeur, prête à être déchargée.", "u": false},
+  {"q": "Un importateur souhaite choisir lui-même la compagnie maritime et négocier le fret. Il s'agit d'une cargaison en vrac, que le vendeur doit charger à bord. La règle adaptée est :", "r": ["FOB", "CFR", "CIF", "FAS"], "b": 0, "e": "En FOB, l'acheteur désigne le navire et paie le fret, tandis que le vendeur livre la marchandise à bord. En CFR et CIF, le vendeur conclut le contrat de transport. En FAS, il ne charge pas à bord.", "u": false},
+  {"q": "Une vente est conclue CFR Sydney au départ du Havre. À l'arrivée, les formalités de douane à l'importation incombent :", "r": ["à l'acheteur", "au vendeur, car il a payé le fret", "à la compagnie maritime", "au vendeur, jusqu'au déchargement"], "b": 0, "e": "En CFR, le vendeur paie le fret jusqu'au port de destination et accomplit les formalités d'exportation. L'importation reste à la charge de l'acheteur. Seule DDP la met à la charge du vendeur.", "u": false},
+  {"q": "Une vente est conclue CIP Genève. La marchandise est endommagée après sa remise au premier transporteur. Dans les limites du contrat d'assurance, l'indemnité est versée :", "r": ["à l'acheteur, au titre de l'assurance souscrite par le vendeur", "au vendeur, qui supporte les risques jusqu'à Genève", "à l'acheteur, s'il a souscrit sa propre assurance", "au transporteur, responsable du dommage"], "b": 0, "e": "En CIP, l'acheteur supporte les risques dès la remise au premier transporteur. Le vendeur a l'obligation de souscrire une assurance à son profit.", "u": false},
+  {"q": "Une vente est conclue DPU entrepôt de l'acheteur. La marchandise est endommagée pendant son déchargement. Entre les parties, le dommage est supporté par :", "r": ["le vendeur", "l'acheteur", "l'acheteur, dès l'arrivée du camion", "le vendeur et l'acheteur, chacun pour moitié"], "b": 0, "e": "En DPU, les risques passent à l'acheteur une fois la marchandise déchargée. Le déchargement a donc lieu aux risques du vendeur.", "u": false},
+  {"q": "Une vente est conclue DAP entrepôt de l'acheteur. Le camion est arrivé et la marchandise est prête à être déchargée. Elle est endommagée pendant le déchargement effectué par l'acheteur. Le dommage est supporté par :", "r": ["l'acheteur", "le vendeur", "le vendeur, jusqu'à la signature du document de transport", "le vendeur et l'acheteur, chacun pour moitié"], "b": 0, "e": "En DAP, la livraison a lieu à l'arrivée, sur le moyen de transport, avant le déchargement. Celui-ci est à la charge et aux risques de l'acheteur.", "u": false},
+  {"q": "Une vente est conclue DDP Strasbourg. Le dédouanement à l'importation entraîne des frais supplémentaires, non prévus lors de la commande. Entre les parties, ces frais incombent :", "r": ["au vendeur", "à l'acheteur", "à l'acheteur, à partir de la frontière", "au transporteur"], "b": 0, "e": "En DDP, le vendeur prend en charge les formalités, les droits et les taxes à l'importation. Avant de proposer cette règle, il doit s'assurer qu'il peut accomplir ces formalités.", "u": true},
+  {"q": "Un acheteur souhaite que la marchandise voyage aux risques du vendeur pendant tout le transport principal. Parmi ces règles, il choisit :", "r": ["DAP", "CIP", "CPT", "CIF"], "b": 0, "e": "Les règles DAP, DPU et DDP sont des ventes à l'arrivée : les risques passent à l'acheteur à destination. En CPT, CIP et CIF, le vendeur paie le transport principal, mais les risques passent à l'acheteur au départ.", "u": false},
+  {"q": "Un vendeur propose de payer le fret maritime jusqu'au port d'arrivée, sans supporter les risques de la traversée ni souscrire d'assurance. La marchandise est chargée en vrac. La règle adaptée est :", "r": ["CFR", "FOB", "CIF", "DAP"], "b": 0, "e": "En CFR, le vendeur paie le fret, mais les risques passent à l'acheteur dès la mise à bord. CIF impose une assurance, FOB laisse le fret à l'acheteur et DAP laisse les risques au vendeur.", "u": false},
+  {"q": "Une offre est établie à 45 000 € CIF Santos. Elle comprend 2 800 € de fret maritime et 200 € d'assurance. Le prix FOB correspondant est de :", "r": ["42 000 €", "42 200 €", "44 800 €", "48 000 €"], "b": 0, "e": "FOB = CIF - fret - assurance.\n45 000 - 2 800 - 200 = 42 000 €.", "u": false},
+  {"q": "Prix FCA aéroport de Roissy : 15 000 €. Fret aérien jusqu'à Dakar : 1 200 €. Assurance : 90 €. Le prix CPT aéroport de Dakar est de :", "r": ["16 200 €", "16 290 €", "15 090 €", "15 000 €"], "b": 0, "e": "CPT = FCA + transport principal.\n15 000 + 1 200 = 16 200 €.\nL'assurance n'est comprise qu'en CIP.", "u": false},
+  {"q": "Un importateur compare deux offres. Offre A : 48 000 € FOB Shanghai, plus 2 500 € de fret et 150 € d'assurance à payer. Offre B : 50 900 € CIF Le Havre. À garanties d'assurance identiques, la moins chère est :", "r": ["l'offre A, de 250 €", "l'offre A, de 2 900 €", "l'offre B, de 250 €", "l'offre A, de 400 €"], "b": 0, "e": "Les offres se comparent au même stade, ici CIF Le Havre.\nOffre A : 48 000 + 2 500 + 150 = 50 650 €.\nOffre B : 50 900 €.\nL'offre A est moins chère de 250 €.", "u": false},
+  {"q": "Prix DAP entrepôt de l'acheteur : 30 000 €. Déchargement : 250 €. Formalités d'importation : 100 €. Le prix DPU au même lieu est de :", "r": ["30 250 €", "30 350 €", "30 100 €", "30 000 €"], "b": 0, "e": "DPU = DAP + déchargement.\n30 000 + 250 = 30 250 €.\nLes formalités d'importation restent à la charge de l'acheteur.", "u": false},
+  {"q": "Parmi ces mentions, laquelle est la plus complète pour un contrat de vente ?", "r": ["CIP Fos-sur-Mer, Incoterms 2020", "CIP, Incoterms 2020", "CIP Fos-sur-Mer", "Incoterms 2020, Fos-sur-Mer"], "b": 0, "e": "Une mention complète indique la règle, le lieu convenu et la version. Une adresse précise réduit encore le risque de litige.", "u": true},
+  {"q": "Un exportateur du Havre vend du matériel à un client de Santos aux conditions CIF. Dans le contrat, le lieu à indiquer après la règle CIF est :", "r": ["Santos, port de destination", "Le Havre, port d'embarquement", "l'adresse de l'usine du vendeur", "l'adresse de l'entrepôt de l'acheteur"], "b": 0, "e": "CFR et CIF sont suivies du port de destination, alors que les risques passent à l'acheteur au port d'embarquement. FAS et FOB sont suivies du port d'embarquement.", "u": false},
+  {"q": "Un contrat de vente internationale ne mentionne aucun Incoterm. Dans ce cas :", "r": ["le contrat reste valable et les autres clauses et la loi applicable s'appliquent", "le contrat est nul, car l'Incoterm est obligatoire", "la règle EXW s'applique automatiquement", "la règle DAP s'applique automatiquement"], "b": 0, "e": "L'usage des Incoterms est facultatif : ils s'appliquent lorsque le contrat de vente y fait référence. Leur absence expose toutefois les parties à des désaccords sur les frais et les risques.", "u": false},
+  {"q": "Une vente est conclue CPT Varsovie. Le vendeur, qui a conclu le contrat de transport, refuse de payer le transporteur en invoquant l'Incoterm. Sa position est :", "r": ["infondée, car l'Incoterm ne lie que le vendeur et l'acheteur", "fondée, car les risques sont passés à l'acheteur", "fondée, car l'acheteur paie toujours le transport en CPT", "infondée, sauf si la marchandise est assurée"], "b": 0, "e": "L'Incoterm figure dans le contrat de vente. Le transporteur n'y est pas partie : ses droits résultent du contrat de transport. De plus, en CPT, le transport est à la charge du vendeur.", "u": false},
+  {"q": "Un acheteur importe des produits fragiles aux conditions CIF Le Havre. Il souhaite une assurance plus étendue que la couverture minimale. Il doit :", "r": ["la convenir avec le vendeur dans le contrat ou souscrire un complément", "la réclamer à la compagnie maritime", "ne rien faire, car CIF impose une couverture « tous risques »", "demander au vendeur une assurance limitée au prix FOB"], "b": 0, "e": "En CIF, le vendeur n'est tenu qu'à une couverture minimale (clauses C). Une garantie plus étendue se négocie dans le contrat de vente ou se souscrit séparément.", "u": false}
+];
+const POINTS = 2, LETTRES = ["A","B","C","D"];
+let ordre = [], i = 0, score = 0;
+const zone = document.getElementById("zone");
+
+function melange(t) { for (let k = t.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [t[k], t[j]] = [t[j], t[k]]; } return t; }
+
+function demarrer() {
+  ordre = melange(QUESTIONS.map((q, k) => {
+    const idx = melange([0, 1, 2, 3]);
+    return { q: q.q, e: q.e, u: q.u, r: idx.map(n => q.r[n]), b: idx.indexOf(q.b) };
+  }));
+  i = 0; score = 0; afficher();
+}
+
+function afficher() {
+  const Q = ordre[i], n = ordre.length;
+  zone.innerHTML = `
+    <div class="progres"><span>Question ${i + 1} / ${n}</span><span>${score} / ${n * POINTS} points</span></div>
+    <div class="barre"><div style="width:${(i / n) * 100}%"></div></div>
+    <p class="question"></p>
+    <div class="choix"></div>
+    <div class="retour"><div class="titre"></div><div class="exp"></div></div>
+    <div class="actions"><button class="btn" id="suivant" hidden>${i + 1 < n ? "Question suivante" : "Voir mon résultat"}</button></div>`;
+  zone.querySelector(".question").textContent = Q.q;
+  const choix = zone.querySelector(".choix");
+  Q.r.forEach((txt, k) => {
+    const b = document.createElement("button");
+    b.innerHTML = `<span class="l">${LETTRES[k]}.</span><span></span>`;
+    b.lastChild.textContent = txt;
+    b.onclick = () => repondre(k);
+    choix.appendChild(b);
+  });
+}
+
+function repondre(k) {
+  const Q = ordre[i], btns = zone.querySelectorAll(".choix button"), ret = zone.querySelector(".retour");
+  btns.forEach(b => b.disabled = true);
+  btns[Q.b].classList.add("ok");
+  if (k === Q.b) {
+    score += POINTS;
+    ret.className = "retour okk";
+  } else {
+    btns[k].classList.add("ko");
+    ret.className = "retour ko";
+  }
+  const faux = (k !== Q.b);
+  ret.querySelector(".titre").textContent = faux ? "Mauvaise réponse" : "";
+  ret.querySelector(".exp").textContent = Q.e;
+  if (faux || Q.u) ret.style.display = "block";
+  zone.querySelector(".progres span:last-child").textContent = `${score} / ${ordre.length * POINTS} points`;
+  const s = document.getElementById("suivant");
+  s.hidden = false;
+  s.onclick = () => { i++; i < ordre.length ? afficher() : resultat(); };
+}
+
+function resultat() {
+  const total = ordre.length * POINTS, pct = score / total;
+  const msg = pct >= 0.8 ? "Très bon résultat, vous maîtrisez les Incoterms 2020."
+            : pct >= 0.5 ? "Résultat correct. Relisez le cours sur les points où vous vous êtes trompé."
+            : "Résultat insuffisant. Reprenez le cours « Les Incoterms 2020 » avant de recommencer.";
+  zone.innerHTML = `
+    <div class="barre"><div style="width:100%"></div></div>
+    <div class="resultat">
+      <div class="score">${score}</div><div class="sur">sur ${total} points</div>
+      <div class="msg">${msg}</div>
+      <button class="btn" id="recommencer">Recommencer le QCM</button>
+    </div>`;
+  document.getElementById("recommencer").onclick = demarrer;
+}
+
+demarrer();
+
+const cadre = document.querySelector(".wrap");
+function envoyerHauteur() { parent.postMessage({ type: "lt-qcm-hauteur", hauteur: Math.ceil(cadre.getBoundingClientRect().height) + 4 }, "*"); }
+new ResizeObserver(envoyerHauteur).observe(cadre);
+envoyerHauteur();
+</script>
+</body>
+</html>
