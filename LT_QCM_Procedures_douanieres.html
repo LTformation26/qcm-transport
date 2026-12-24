@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QCM Les procédures douanières et la valeur en douane</title>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Open+Sans:wght@400;600;700&display=swap");
+  :root { --texte:#0F2A1D; --sapin:#1A5C38; --rouge:#C62828; --vert-ok:#1F7A52; --fond-ok:#e7f4ec; --fond-ko:#fbeaea; --filet:#cfd8d2; --gris:#5d6f64; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--texte); font-family: "Open Sans", Arial, sans-serif; font-size:18px; line-height:1.5; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 22px 16px 12px; }
+  header { display:flex; align-items:center; gap:14px; margin-bottom: 14px; }
+  header img { width: 52px; height: auto; }
+  header .marque { font-size: 15px; color: var(--gris); letter-spacing: .5px; }
+  header h1 { margin: 0; font-family: "Sora", Arial, sans-serif; font-size: 20px; color: var(--sapin); line-height:1.2; }
+  .progres { display:flex; justify-content:space-between; font-size: 15px; color: var(--gris); margin-bottom: 6px; }
+  .barre { height: 6px; background: #e3e9e5; border-radius: 3px; overflow: hidden; margin-bottom: 22px; }
+  .barre div { height: 100%; width: 0; background: var(--sapin); transition: width .3s; }
+  .question { font-family: "Sora", Arial, sans-serif; line-height: 1.35; font-size: 21px; font-weight: bold; margin: 0 0 18px; white-space: pre-line; }
+  .question::after { content:""; display:block; width:48px; border-top: 3px solid var(--rouge); margin-top: 10px; }
+  .choix { display:flex; flex-direction:column; gap: 10px; }
+  .choix button { text-align:left; font: inherit; color: var(--texte); background:#fff; border: 1.5px solid var(--filet); border-radius: 8px; padding: 13px 16px; cursor:pointer; display:flex; gap:12px; align-items:flex-start; }
+  .choix button:hover:not(:disabled) { border-color: var(--sapin); }
+  .choix button .l { font-weight:bold; color: var(--sapin); min-width: 26px; }
+  .choix button:disabled { cursor: default; }
+  .choix button.ok { background: var(--fond-ok); border-color: var(--vert-ok); }
+  .choix button.ko { background: var(--fond-ko); border-color: var(--rouge); }
+  .retour { margin-top: 18px; padding-left: 14px; border-left: 3px solid var(--sapin); display:none; }
+  .retour.ko { border-left-color: var(--rouge); }
+  .retour .exp { white-space: pre-line; }
+  .retour .titre { font-weight: bold; color: var(--rouge); }
+  .retour .titre:empty { display: none; }
+  .retour.okk .titre { color: var(--vert-ok); }
+  .retour.ko .titre { color: var(--rouge); }
+  .actions { margin-top: 22px; text-align: right; }
+  .btn { font: inherit; font-weight: bold; background: var(--sapin); color:#fff; border: none; border-radius: 8px; padding: 12px 24px; cursor:pointer; }
+  .btn:hover { background: #1F7A52; }
+  .btn[hidden] { display:none; }
+  .resultat { text-align:center; padding-top: 10px; }
+  .resultat .score { font-size: 56px; font-weight: bold; color: var(--sapin); line-height:1.1; }
+  .resultat .sur { color: var(--gris); margin-bottom: 14px; }
+  .resultat .msg { font-size: 18px; margin-bottom: 22px; }
+  @media (max-width: 520px) { body { font-size: 16px; } .question { font-size: 18px; } header h1 { font-size: 18px; } header .marque, .progres { font-size: 14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="marque">Licence Transport Formation · Douane</div><h1>QCM Les procédures douanières et la valeur en douane</h1></div>
+  </header>
+  <div id="zone"></div>
+</div>
+<script>
+const QUESTIONS = [
+  {"q": "Une marchandise est achetée 40 000 € FOB Shanghai. Fret maritime jusqu'au Havre : 2 500 €. Assurance : 200 €. Manutention au Havre : 300 €. Transport Le Havre-Lyon : 900 €. La valeur en douane est de :", "r": ["42 700 €", "40 000 €", "43 000 €", "43 900 €"], "b": 0, "e": "On ajoute au prix les frais jusqu'à l'entrée dans l'Union.\n40 000 + 2 500 + 200 = 42 700 €.\nLa manutention au Havre et le transport vers Lyon interviennent après l'entrée : ils ne sont pas compris.", "u": false},
+  {"q": "La valeur en douane est de 30 000 €. Le droit de douane est de 4 %. Les frais accessoires jusqu'au premier lieu de destination en France s'élèvent à 800 €. La base de la TVA est de :", "r": ["32 000 €", "31 200 €", "30 800 €", "30 000 €"], "b": 0, "e": "Droit de douane : 30 000 × 4 % = 1 200 €.\nBase de la TVA : 30 000 + 1 200 + 800 = 32 000 €.", "u": false},
+  {"q": "Une marchandise est achetée 19 000 € FOB. Fret et assurance jusqu'au Havre : 1 000 €. Frais jusqu'au premier lieu de destination : 500 €. Droit de douane : 10 %. TVA : 20 %. Le total des droits et de la TVA est de :", "r": ["6 500 €", "6 400 €", "6 100 €", "4 500 €"], "b": 0, "e": "Valeur en douane : 19 000 + 1 000 = 20 000 €.\nDroit de douane : 20 000 × 10 % = 2 000 €.\nBase de la TVA : 20 000 + 2 000 + 500 = 22 500 €.\nTVA : 22 500 × 20 % = 4 500 €.\nTotal : 6 500 €.", "u": false},
+  {"q": "Une pièce est achetée 20 000 € FCA aéroport de Tokyo. Le fret aérien est de 1 500 €, dont 70 % correspondent au trajet hors de l'Union. La valeur en douane est de :", "r": ["21 050 €", "21 500 €", "20 450 €", "20 000 €"], "b": 0, "e": "Seule la part du fret aérien antérieure à l'entrée dans l'Union est ajoutée.\n1 500 × 70 % = 1 050 €.\n20 000 + 1 050 = 21 050 €.", "u": false},
+  {"q": "Une marchandise est facturée 25 000 € CIF Le Havre, dont 1 800 € de fret. L'acheteur paie séparément 600 € pour le transport du Havre à Reims. La valeur en douane est de :", "r": ["25 000 €", "26 800 €", "25 600 €", "23 200 €"], "b": 0, "e": "En CIF, le fret et l'assurance jusqu'au port de destination sont déjà compris dans le prix. Le transport vers Reims intervient après l'entrée dans l'Union : il n'est pas ajouté.", "u": false},
+  {"q": "Une marchandise d'origine tierce est facturée 18 000 € DAP Dijon. La facture distingue 700 € de transport du Havre à Dijon. La valeur en douane est de :", "r": ["17 300 €", "18 000 €", "18 700 €", "16 600 €"], "b": 0, "e": "Le prix DAP comprend un transport postérieur à l'entrée dans l'Union. Ce montant, distingué sur la facture, est déduit : 18 000 - 700 = 17 300 €.", "u": false},
+  {"q": "La valeur en douane d'une marchandise est de 24 000 USD. Le taux de change publié par la douane est de 1 EUR = 1,20 USD. Le droit de douane est de 4 %. Son montant est de :", "r": ["800 €", "960 €", "1 152 €", "1 200 €"], "b": 0, "e": "Conversion : 24 000 ÷ 1,20 = 20 000 €.\nDroit de douane : 20 000 × 4 % = 800 €.", "u": false},
+  {"q": "Le prix d'une marchandise, transport compris jusqu'à l'entrée dans l'Union, est de 10 000 €. L'acheteur paie en plus 500 € de commission à la vente et 300 € de commission d'achat. La valeur en douane est de :", "r": ["10 500 €", "10 800 €", "10 300 €", "10 000 €"], "b": 0, "e": "La commission à la vente s'ajoute à la valeur en douane. La commission d'achat, versée à l'intermédiaire de l'acheteur, en est exclue.", "u": false},
+  {"q": "Une pièce fabriquée en Chine est achetée au Mexique et expédiée de Mexico vers la France. L'Union a conclu un accord préférentiel avec le Mexique. Le droit de douane applicable est celui :", "r": ["prévu pour une marchandise d'origine chinoise", "prévu par l'accord avec le Mexique", "d'une marchandise originaire de l'Union", "le plus faible des taux chinois et mexicain"], "b": 0, "e": "Le droit dépend de l'origine de la marchandise, et non de son pays d'expédition. Une simple expédition depuis le Mexique ne change pas l'origine chinoise.", "u": true},
+  {"q": "Un produit est soumis à un droit de 8 %, réduit à 0 % s'il est d'origine préférentielle. Au dédouanement, l'importateur ne dispose d'aucune preuve de cette origine. Le taux appliqué est de :", "r": ["8 %", "0 %", "4 %", "20 %"], "b": 0, "e": "Le taux préférentiel est accordé sur présentation d'une preuve d'origine valable. À défaut, le droit de droit commun s'applique.", "u": false},
+  {"q": "Un importateur hésite entre deux codes douaniers dont les taux de droit diffèrent. Pour obtenir un classement qui engage l'administration, il demande :", "r": ["un renseignement tarifaire contraignant", "un certificat d'origine", "un numéro EORI", "un carnet ATA"], "b": 0, "e": "Le renseignement tarifaire contraignant, ou RTC, fixe le classement de la marchandise. Il lie l'administration et son titulaire.", "u": false},
+  {"q": "Un conteneur venant de Chine est débarqué au Havre. L'importateur souhaite le dédouaner à Lyon. Pour l'acheminer sans payer les droits au Havre, il utilise :", "r": ["le transit externe, sous le code T1", "le transit interne, sous le code T2", "le régime 42", "le carnet ATA"], "b": 0, "e": "Le T1 permet la circulation de marchandises non Union sous surveillance douanière, en suspension de droits et de taxes. Le T2 concerne les marchandises de l'Union.", "u": false},
+  {"q": "Un importateur reçoit un lot important de marchandises tierces, qu'il écoulera sur plusieurs mois. Pour payer les droits et taxes au fur et à mesure des sorties, il choisit :", "r": ["l'entrepôt douanier", "le perfectionnement actif", "l'admission temporaire", "la mise en libre pratique immédiate"], "b": 0, "e": "L'entrepôt douanier permet de stocker des marchandises non Union en suspension de droits et de taxes. L'importateur améliore ainsi sa trésorerie.", "u": false},
+  {"q": "Une entreprise importe des composants d'un pays tiers, les assemble en France, puis réexporte les machines hors de l'Union. Le régime le plus adapté est :", "r": ["le perfectionnement actif", "le perfectionnement passif", "l'admission temporaire", "l'entrepôt douanier"], "b": 0, "e": "Le perfectionnement actif permet d'importer en suspension de droits des marchandises destinées à être transformées. Le perfectionnement passif concerne l'opération inverse : une transformation hors de l'Union.", "u": true},
+  {"q": "Un fabricant français présente une machine pendant une semaine dans un salon en Suisse, puis la rapporte en France. Pour simplifier les formalités, il utilise :", "r": ["un carnet ATA", "un carnet TIR", "le régime 42", "un document T1"], "b": 0, "e": "Le carnet ATA couvre l'exportation et l'importation temporaires de marchandises qui reviennent en l'état. Le carnet TIR est un document de transit routier international.", "u": false},
+  {"q": "Une société française importe des marchandises turques au Havre, puis les livre directement à un client allemand identifié à la TVA. Sous le régime 42, à l'importation en France :", "r": ["les droits sont dus et la TVA est exonérée", "les droits sont exonérés et la TVA est due", "les droits et la TVA sont exonérés", "les droits et la TVA sont reportés en Allemagne"], "b": 0, "e": "La marchandise est mise en libre pratique en France : les droits de douane éventuels y sont dus. La TVA est exonérée, car une livraison vers un autre État membre suit l'importation.", "u": false},
+  {"q": "Un représentant en douane dépose une déclaration en son nom propre, pour le compte d'un importateur. En cas de droits impayés :", "r": ["il est débiteur de la dette douanière avec l'importateur", "l'importateur est le seul débiteur", "le transporteur est le seul débiteur", "le vendeur étranger est débiteur avec l'importateur"], "b": 0, "e": "Il s'agit d'une représentation indirecte. Le représentant est lui aussi débiteur de la dette douanière. En représentation directe, il agit au nom et pour le compte de l'importateur.", "u": true},
+  {"q": "Une société française identifiée à la TVA importe des marchandises du Canada et les met à la consommation. La TVA à l'importation est :", "r": ["déclarée et, si elle est déductible, déduite sur sa déclaration de TVA", "payée au transporteur lors de la livraison", "payée au bureau de douane avant la mainlevée", "facturée par le fournisseur canadien"], "b": 0, "e": "La TVA à l'importation est autoliquidée : l'entreprise la collecte et la déduit sur la même déclaration de TVA. Les droits de douane, eux, restent payés à la douane.", "u": true},
+  {"q": "Une machine fabriquée en Allemagne est vendue et livrée à un client français. À son entrée en France, elle donne lieu :", "r": ["à aucune déclaration en douane ni aucun droit de douane", "à une déclaration d'importation et à un droit de douane", "à un document de transit T1", "à une mise en libre pratique"], "b": 0, "e": "L'Allemagne et la France appartiennent au même territoire douanier. Une marchandise de l'Union y circule sans formalité douanière. Les obligations de TVA et de statistiques restent applicables.", "u": false},
+  {"q": "Une entreprise établie en France réalise sa première importation d'un pays tiers. Avant le dépôt de la déclaration en douane, elle doit disposer :", "r": ["d'un numéro EORI", "du statut d'opérateur économique agréé", "d'une licence de transport communautaire", "d'une autorisation d'entrepôt douanier"], "b": 0, "e": "Le numéro EORI identifie l'entreprise auprès des douanes de l'Union. Le statut d'opérateur économique agréé est facultatif.", "u": false}
+];
+const POINTS = 2, LETTRES = ["A","B","C","D"];
+let ordre = [], i = 0, score = 0;
+const zone = document.getElementById("zone");
+
+function melange(t) { for (let k = t.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [t[k], t[j]] = [t[j], t[k]]; } return t; }
+
+function demarrer() {
+  ordre = melange(QUESTIONS.map((q, k) => {
+    const idx = melange([0, 1, 2, 3]);
+    return { q: q.q, e: q.e, u: q.u, r: idx.map(n => q.r[n]), b: idx.indexOf(q.b) };
+  }));
+  i = 0; score = 0; afficher();
+}
+
+function afficher() {
+  const Q = ordre[i], n = ordre.length;
+  zone.innerHTML = `
+    <div class="progres"><span>Question ${i + 1} / ${n}</span><span>${score} / ${n * POINTS} points</span></div>
+    <div class="barre"><div style="width:${(i / n) * 100}%"></div></div>
+    <p class="question"></p>
+    <div class="choix"></div>
+    <div class="retour"><div class="titre"></div><div class="exp"></div></div>
+    <div class="actions"><button class="btn" id="suivant" hidden>${i + 1 < n ? "Question suivante" : "Voir mon résultat"}</button></div>`;
+  zone.querySelector(".question").textContent = Q.q;
+  const choix = zone.querySelector(".choix");
+  Q.r.forEach((txt, k) => {
+    const b = document.createElement("button");
+    b.innerHTML = `<span class="l">${LETTRES[k]}.</span><span></span>`;
+    b.lastChild.textContent = txt;
+    b.onclick = () => repondre(k);
+    choix.appendChild(b);
+  });
+}
+
+function repondre(k) {
+  const Q = ordre[i], btns = zone.querySelectorAll(".choix button"), ret = zone.querySelector(".retour");
+  btns.forEach(b => b.disabled = true);
+  btns[Q.b].classList.add("ok");
+  if (k === Q.b) {
+    score += POINTS;
+    ret.className = "retour okk";
+  } else {
+    btns[k].classList.add("ko");
+    ret.className = "retour ko";
+  }
+  const faux = (k !== Q.b);
+  ret.querySelector(".titre").textContent = faux ? "Mauvaise réponse" : "";
+  ret.querySelector(".exp").textContent = Q.e;
+  if (faux || Q.u) ret.style.display = "block";
+  zone.querySelector(".progres span:last-child").textContent = `${score} / ${ordre.length * POINTS} points`;
+  const s = document.getElementById("suivant");
+  s.hidden = false;
+  s.onclick = () => { i++; i < ordre.length ? afficher() : resultat(); };
+}
+
+function resultat() {
+  const total = ordre.length * POINTS, pct = score / total;
+  const msg = pct >= 0.8 ? "Très bon résultat, vous maîtrisez les procédures douanières et la valeur en douane."
+            : pct >= 0.5 ? "Résultat correct. Relisez le cours sur les points où vous vous êtes trompé."
+            : "Résultat insuffisant. Reprenez les cours sur la douane avant de recommencer.";
+  zone.innerHTML = `
+    <div class="barre"><div style="width:100%"></div></div>
+    <div class="resultat">
+      <div class="score">${score}</div><div class="sur">sur ${total} points</div>
+      <div class="msg">${msg}</div>
+      <button class="btn" id="recommencer">Recommencer le QCM</button>
+    </div>`;
+  document.getElementById("recommencer").onclick = demarrer;
+}
+
+demarrer();
+
+const cadre = document.querySelector(".wrap");
+function envoyerHauteur() { parent.postMessage({ type: "lt-qcm-hauteur", hauteur: Math.ceil(cadre.getBoundingClientRect().height) + 4 }, "*"); }
+new ResizeObserver(envoyerHauteur).observe(cadre);
+envoyerHauteur();
+</script>
+</body>
+</html>
