@@ -5,23 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QCM Le contrat de transport</title>
 <style>
+  @import url("https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Open+Sans:wght@400;600;700&display=swap");
   :root { --texte:#0F2A1D; --sapin:#1A5C38; --rouge:#C62828; --vert-ok:#1F7A52; --fond-ok:#e7f4ec; --fond-ko:#fbeaea; --filet:#cfd8d2; --gris:#5d6f64; }
   * { box-sizing: border-box; }
-  body { margin:0; background:#fff; color:var(--texte); font-family: Verdana, "DejaVu Sans", sans-serif; font-size:17px; line-height:1.5; }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 22px 16px 12px; }
+  body { margin:0; background:#fff; color:var(--texte); font-family: "Open Sans", Arial, sans-serif; font-size:21px; line-height:1.5; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 22px 16px 12px; }
   header { display:flex; align-items:center; gap:14px; border-bottom: 3px solid var(--sapin); padding-bottom: 12px; margin-bottom: 18px; }
   header img { width: 52px; height: auto; }
-  header .marque { font-size: 13px; color: var(--gris); letter-spacing: .5px; }
-  header h1 { margin: 0; font-size: 22px; color: var(--sapin); line-height:1.2; }
-  .progres { display:flex; justify-content:space-between; font-size: 13px; color: var(--gris); margin-bottom: 6px; }
+  header .marque { font-size: 17px; color: var(--gris); letter-spacing: .5px; }
+  header h1 { margin: 0; font-family: "Sora", Arial, sans-serif; font-size: 22px; color: var(--sapin); line-height:1.2; }
+  .progres { display:flex; justify-content:space-between; font-size: 17px; color: var(--gris); margin-bottom: 6px; }
   .barre { height: 6px; background: #e3e9e5; border-radius: 3px; overflow: hidden; margin-bottom: 22px; }
   .barre div { height: 100%; width: 0; background: var(--sapin); transition: width .3s; }
-  .question { font-size: 19px; font-weight: bold; margin: 0 0 18px; white-space: pre-line; }
+  .question { font-family: "Sora", Arial, sans-serif; line-height: 1.35; font-size: 26px; font-weight: bold; margin: 0 0 18px; white-space: pre-line; }
   .question::after { content:""; display:block; width:48px; border-top: 3px solid var(--rouge); margin-top: 10px; }
   .choix { display:flex; flex-direction:column; gap: 10px; }
   .choix button { text-align:left; font: inherit; color: var(--texte); background:#fff; border: 1.5px solid var(--filet); border-radius: 8px; padding: 13px 16px; cursor:pointer; display:flex; gap:12px; align-items:flex-start; }
   .choix button:hover:not(:disabled) { border-color: var(--sapin); }
-  .choix button .l { font-weight:bold; color: var(--sapin); min-width: 20px; }
+  .choix button .l { font-weight:bold; color: var(--sapin); min-width: 26px; }
   .choix button:disabled { cursor: default; }
   .choix button.ok { background: var(--fond-ok); border-color: var(--vert-ok); }
   .choix button.ko { background: var(--fond-ko); border-color: var(--rouge); }
@@ -39,8 +40,8 @@
   .resultat { text-align:center; padding-top: 10px; }
   .resultat .score { font-size: 56px; font-weight: bold; color: var(--sapin); line-height:1.1; }
   .resultat .sur { color: var(--gris); margin-bottom: 14px; }
-  .resultat .msg { font-size: 18px; margin-bottom: 22px; }
-  @media (max-width: 520px) { body { font-size: 16px; } .question { font-size: 17px; } header h1 { font-size: 19px; } }
+  .resultat .msg { font-size: 21px; margin-bottom: 22px; }
+  @media (max-width: 520px) { body { font-size: 18px; } .question { font-size: 21px; } header h1 { font-size: 19px; } header .marque, .progres { font-size: 15px; } }
 </style>
 </head>
 <body>
@@ -69,7 +70,7 @@ const QUESTIONS = [
   {"q": "Toute modification au contrat entraîne :", "r": ["une suspension du contrat", "un réajustement du prix initial", "la nullité du contrat", "une indemnité automatique au profit du donneur d'ordre"], "b": 1, "e": "Toute modification du contrat entraîne un réajustement du prix initial.", "u": false},
   {"q": "Le transporteur doit utiliser :", "r": ["tout véhicule disponible", "un matériel adapté à la marchandise ainsi qu'aux accès et installations préalablement définis", "uniquement un véhicule bâché", "un véhicule choisi par le destinataire"], "b": 1, "e": "Le transporteur doit utiliser un matériel adapté à la marchandise ainsi qu'aux accès et installations préalablement définis.", "u": false},
   {"q": "Lorsque l'état apparent de la marchandise ou de l'emballage ne peut pas être raisonnablement vérifié, le transporteur :", "r": ["doit accepter sans réserve", "doit établir une déclaration de valeur", "formule des réserves précises et motivées sur le document de transport", "doit systématiquement refuser la marchandise"], "b": 2, "e": "Le transporteur formule des réserves précises et motivées sur le document de transport.", "u": false},
-  {"q": "Les réserves prises par le transporteur au moment de la prise en charge n'engagent le donneur d'ordre que si :", "r": ["elles sont validées par le destinataire", "elles sont acceptées expressément sur le document de transport", "elles sont confirmées par lettre recommandée", "elles portent sur le poids uniquement"], "b": 1, "e": "A. Le destinataire n'intervient qu'à la livraison. Son rôle est de prendre des réserves à la réception, pas de valider celles prises au départ.\n\nC. La lettre recommandée est souvent utilisée pour confirmer des réserves après la livraison (litige), mais au moment de la prise en charge, tout se joue sur la lettre de voiture.\n\nD. Les réserves peuvent porter sur tout : l'état apparent de la marchandise, l'emballage, le nombre de colis, et pas seulement le poids.\n\nÀ noter : si le donneur d'ordre refuse de signer une réserve alors que le problème est réel, le transporteur peut refuser de prendre en charge la marchandise pour se protéger.", "u": true},
+  {"q": "Les réserves prises par le transporteur au moment de la prise en charge n'engagent le donneur d'ordre que si :", "r": ["elles sont validées par le destinataire", "elles sont acceptées expressément sur le document de transport", "elles sont confirmées par lettre recommandée", "elles portent sur le poids uniquement"], "b": 1, "e": "- Le destinataire n'intervient qu'à la livraison. Son rôle est de prendre des réserves à la réception, pas de valider celles prises au départ.\n\n- La lettre recommandée est souvent utilisée pour confirmer des réserves après la livraison (litige), mais au moment de la prise en charge, tout se joue sur la lettre de voiture.\n\n- Les réserves peuvent porter sur tout : l'état apparent de la marchandise, l'emballage, le nombre de colis, et pas seulement le poids.\n\nÀ noter : si le donneur d'ordre refuse de signer une réserve alors que le problème est réel, le transporteur peut refuser de prendre en charge la marchandise pour se protéger.", "u": true},
   {"q": "Les supports de charge utilisés pour le transport, hors UTI :", "r": ["ne font pas partie de l'envoi", "font partie intégrante de l'envoi", "sont toujours consignés au transporteur", "donnent automatiquement lieu à location"], "b": 1, "e": "UTI : unité de transport intermodal (conteneur, caisse mobile…).", "u": true},
   {"q": "Dans le cadre du contrat de transport, les supports de charge (exemple : palettes Europe) :", "r": ["donnent lieu à consignation", "donnent lieu à location au transporteur", "ne donnent lieu ni à consignation ni à location au transporteur", "doivent toujours être repris gratuitement par le transporteur"], "b": 2, "e": "Le transporteur n'est pas propriétaire des supports et n'a pas à payer pour leur utilisation.\n- Pas de consignation : le transporteur ne verse pas de caution pour les palettes qu'il transporte.\n- Pas de location : il ne paie pas de « loyer » pour l'usage des supports durant le trajet.", "u": true}
 ];
