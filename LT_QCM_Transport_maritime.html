@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QCM Le transport maritime</title>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Open+Sans:wght@400;600;700&display=swap");
+  :root { --texte:#0F2A1D; --sapin:#1A5C38; --rouge:#C62828; --vert-ok:#1F7A52; --fond-ok:#e7f4ec; --fond-ko:#fbeaea; --filet:#cfd8d2; --gris:#5d6f64; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--texte); font-family: "Open Sans", Arial, sans-serif; font-size:18px; line-height:1.5; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 22px 16px 12px; }
+  header { display:flex; align-items:center; gap:14px; margin-bottom: 14px; }
+  header img { width: 52px; height: auto; }
+  header .marque { font-size: 15px; color: var(--gris); letter-spacing: .5px; }
+  header h1 { margin: 0; font-family: "Sora", Arial, sans-serif; font-size: 20px; color: var(--sapin); line-height:1.2; }
+  .progres { display:flex; justify-content:space-between; font-size: 15px; color: var(--gris); margin-bottom: 6px; }
+  .barre { height: 6px; background: #e3e9e5; border-radius: 3px; overflow: hidden; margin-bottom: 22px; }
+  .barre div { height: 100%; width: 0; background: var(--sapin); transition: width .3s; }
+  .question { font-family: "Sora", Arial, sans-serif; line-height: 1.35; font-size: 21px; font-weight: bold; margin: 0 0 18px; white-space: pre-line; }
+  .question::after { content:""; display:block; width:48px; border-top: 3px solid var(--rouge); margin-top: 10px; }
+  .choix { display:flex; flex-direction:column; gap: 10px; }
+  .choix button { text-align:left; font: inherit; color: var(--texte); background:#fff; border: 1.5px solid var(--filet); border-radius: 8px; padding: 13px 16px; cursor:pointer; display:flex; gap:12px; align-items:flex-start; }
+  .choix button:hover:not(:disabled) { border-color: var(--sapin); }
+  .choix button .l { font-weight:bold; color: var(--sapin); min-width: 26px; }
+  .choix button:disabled { cursor: default; }
+  .choix button.ok { background: var(--fond-ok); border-color: var(--vert-ok); }
+  .choix button.ko { background: var(--fond-ko); border-color: var(--rouge); }
+  .retour { margin-top: 18px; padding-left: 14px; border-left: 3px solid var(--sapin); display:none; }
+  .retour.ko { border-left-color: var(--rouge); }
+  .retour .exp { white-space: pre-line; }
+  .retour .titre { font-weight: bold; color: var(--rouge); }
+  .retour .titre:empty { display: none; }
+  .retour.okk .titre { color: var(--vert-ok); }
+  .retour.ko .titre { color: var(--rouge); }
+  .actions { margin-top: 22px; text-align: right; }
+  .btn { font: inherit; font-weight: bold; background: var(--sapin); color:#fff; border: none; border-radius: 8px; padding: 12px 24px; cursor:pointer; }
+  .btn:hover { background: #1F7A52; }
+  .btn[hidden] { display:none; }
+  .resultat { text-align:center; padding-top: 10px; }
+  .resultat .score { font-size: 56px; font-weight: bold; color: var(--sapin); line-height:1.1; }
+  .resultat .sur { color: var(--gris); margin-bottom: 14px; }
+  .resultat .msg { font-size: 18px; margin-bottom: 22px; }
+  @media (max-width: 520px) { body { font-size: 16px; } .question { font-size: 18px; } header h1 { font-size: 18px; } header .marque, .progres { font-size: 14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="marque">Licence Transport Formation · Transport maritime</div><h1>QCM Le transport maritime</h1></div>
+  </header>
+  <div id="zone"></div>
+</div>
+<script>
+const QUESTIONS = [
+  {"q": "Un envoi en groupage pèse 3,2 tonnes pour un volume de 4,5 m³. Le fret est de 90 USD par unité payante (tonne ou m³, à l'avantage du transporteur). Le fret de base s'élève à :", "r": ["405 USD", "288 USD", "693 USD", "346,50 USD"], "b": 0, "e": "On compare 3,2 tonnes et 4,5 m³ et on retient le nombre le plus élevé, soit 4,5 unités payantes.\n4,5 × 90 = 405 USD.", "u": false},
+  {"q": "Un envoi en groupage pèse 6 tonnes pour 4 m³. Tarif : 80 EUR par unité payante, BAF de 10 % et CAF de 5 %, toutes deux calculées sur le fret de base. Le coût total s'élève à :", "r": ["552 EUR", "554,40 EUR", "528 EUR", "368 EUR"], "b": 0, "e": "Fret de base : 6 × 80 = 480 EUR.\nBAF : 480 × 10 % = 48 EUR.\nCAF : 480 × 5 % = 24 EUR.\nTotal : 552 EUR.", "u": false},
+  {"q": "Une compagnie facture une BAF de 150 USD par EVP. Pour l'expédition de deux conteneurs de 40 pieds, la BAF s'élève à :", "r": ["600 USD", "300 USD", "150 USD", "1 200 USD"], "b": 0, "e": "Un conteneur de 40 pieds équivaut à 2 EVP. Deux conteneurs représentent donc 4 EVP.\n4 × 150 = 600 USD.", "u": false},
+  {"q": "Un groupeur réunit dans un même conteneur les marchandises de cinq clients. Quels connaissements sont émis ?", "r": ["un Master B/L par la compagnie et cinq House B/L par le groupeur", "cinq Master B/L par la compagnie et un House B/L par le groupeur", "un seul Master B/L, remis en copie à chacun des cinq clients", "cinq House B/L émis directement par la compagnie maritime"], "b": 0, "e": "La compagnie émet un Master B/L pour l'ensemble du lot remis par le groupeur. Le groupeur émet un House B/L pour chacun de ses clients.", "u": false},
+  {"q": "Un NVOCC émet un connaissement à son nom. Vis-à-vis de son client, il se présente comme :", "r": ["un transporteur contractuel, bien qu'il n'exploite pas de navire", "un simple mandataire de la compagnie maritime", "l'armateur du navire sur lequel la marchandise est chargée", "un courtier, étranger au contrat de transport"], "b": 0, "e": "Le NVOCC achète des capacités aux compagnies et les revend sous son propre connaissement. Il répond donc du transport envers son client.", "u": false},
+  {"q": "Une société expédie régulièrement des pièces à sa filiale, sans paiement par une banque ni revente en cours de route. Le navire arrive souvent avant les documents. Le document le plus adapté est :", "r": ["la lettre de transport maritime", "le connaissement à ordre", "le connaissement au porteur", "la charte-partie"], "b": 0, "e": "La lettre de transport maritime n'est pas négociable. Le destinataire désigné reçoit la marchandise sans présenter d'original, ce qui évite d'attendre les documents.", "u": true},
+  {"q": "Une cargaison est revendue pendant la traversée. Le vendeur transmet au nouvel acheteur le droit de se faire livrer :", "r": ["en endossant le connaissement à ordre", "en adressant une copie du connaissement", "en endossant la lettre de transport maritime", "en modifiant le manifeste du navire"], "b": 0, "e": "Le connaissement à ordre représente la marchandise et se transmet par endossement. Une copie ou une lettre de transport maritime ne confère pas ce droit.", "u": false},
+  {"q": "Au chargement, le transporteur constate des caisses éventrées et porte une réserve sur le connaissement. La vente est réglée par crédit documentaire. Quel est le risque pour le vendeur ?", "r": ["la banque peut refuser le document, car le connaissement n'est pas net", "le transporteur est automatiquement déchargé de toute responsabilité", "la compagnie est tenue de refuser l'embarquement", "le connaissement perd sa valeur de contrat de transport"], "b": 0, "e": "Le crédit documentaire exige un connaissement net, c'est-à-dire sans réserve sur l'état apparent de la marchandise ou de l'emballage.", "u": false},
+  {"q": "Un crédit documentaire exige la preuve de l'embarquement. Le vendeur présente un connaissement « reçu pour embarquement », sans autre mention. Ce document :", "r": ["ne suffit pas, car il ne prouve pas la mise à bord", "suffit, car il est signé par le transporteur", "suffit, à condition que le fret soit payé d'avance", "ne suffit pas, car il n'est jamais négociable"], "b": 0, "e": "Ce connaissement atteste seulement que le transporteur a reçu la marchandise. Il doit être complété par une mention de mise à bord datée.", "u": true},
+  {"q": "La Convention de Bruxelles amendée limite l'indemnité à 666,67 DTS par colis ou 2 DTS par kg, la limite la plus élevée étant retenue. Un colis de 500 kg est perdu, sans déclaration de valeur. Le plafond est de :", "r": ["1 000 DTS", "666,67 DTS", "1 666,67 DTS", "333,34 DTS"], "b": 0, "e": "Par colis : 666,67 DTS.\nAu poids : 500 × 2 = 1 000 DTS.\nOn retient la limite la plus élevée, soit 1 000 DTS. Les deux limites ne s'additionnent pas.", "u": false},
+  {"q": "Un conteneur est perdu en mer. Le connaissement énumère 10 caisses, d'un poids total de 2 000 kg. Avec les limites de 666,67 DTS par colis ou 2 DTS par kg, le plafond est de :", "r": ["6 666,70 DTS", "4 000 DTS", "666,67 DTS", "10 666,70 DTS"], "b": 0, "e": "Les caisses énumérées au connaissement comptent chacune pour un colis.\nPar colis : 10 × 666,67 = 6 666,70 DTS.\nAu poids : 2 000 × 2 = 4 000 DTS.\nOn retient 6 666,70 DTS. Sans ce détail au connaissement, le conteneur pourrait ne compter que pour un seul colis.", "u": true},
+  {"q": "Le navire, en bon état de navigabilité, s'échoue à la suite d'une erreur de navigation du capitaine. La marchandise est endommagée. Selon la Convention de Bruxelles, le transporteur :", "r": ["peut être exonéré, car il s'agit d'une faute nautique", "est toujours responsable, car le capitaine est son préposé", "est responsable, car il s'agit d'une faute commerciale", "est exonéré, car tout dommage en mer est un cas fortuit"], "b": 0, "e": "La faute nautique concerne la conduite du navire. Elle figure parmi les cas d'exonération de la Convention de Bruxelles.", "u": false},
+  {"q": "Des palettes sont écrasées parce que le transporteur les a mal arrimées dans la cale. Selon la Convention de Bruxelles, le transporteur :", "r": ["est responsable, car il s'agit d'une faute commerciale", "est exonéré, car il s'agit d'une faute nautique", "est exonéré, car l'arrimage incombe toujours au destinataire", "n'est responsable que si le navire a fait naufrage"], "b": 0, "e": "La faute commerciale porte sur les soins dus à la marchandise : chargement, arrimage, conservation. Contrairement à la faute nautique, elle engage la responsabilité du transporteur.", "u": false},
+  {"q": "À la livraison, rien d'anormal n'est visible. En ouvrant les caisses, le destinataire découvre des dommages. Selon la Convention de Bruxelles, il doit adresser ses réserves écrites au transporteur dans un délai de :", "r": ["3 jours", "7 jours", "15 jours", "21 jours"], "b": 0, "e": "Le délai est de 3 jours pour les dommages non apparents. Pour les dommages visibles, les réserves sont faites au plus tard au moment de la livraison.", "u": true},
+  {"q": "Une marchandise arrivée endommagée a été livrée le 10 mars 2026. Selon la Convention de Bruxelles et sauf accord de prolongation, l'action contre le transporteur doit être engagée au plus tard :", "r": ["le 10 mars 2027", "le 10 septembre 2026", "le 10 mars 2028", "le 10 mars 2031"], "b": 0, "e": "L'action se prescrit par un an à compter de la livraison. Les échanges de courriers avec le transporteur ne suffisent pas à préserver ce droit : il faut une prolongation écrite ou une action en justice.", "u": false},
+  {"q": "Lors d'une tempête, le capitaine fait jeter des conteneurs à la mer pour sauver le navire et le reste de la cargaison. Votre marchandise arrive intacte. Vous devez :", "r": ["contribuer aux pertes, au titre de l'avarie commune", "ne rien payer, puisque votre marchandise est intacte", "payer uniquement si vous n'êtes pas assuré", "payer uniquement si le capitaine a commis une faute"], "b": 0, "e": "Le sacrifice volontaire profite à toute l'expédition. Le navire et les marchandises sauvées contribuent donc aux pertes, en proportion de leur valeur.", "u": true},
+  {"q": "Un négociant doit expédier 20 000 tonnes de blé et a besoin d'un navire entier pour une seule traversée. Il conclut :", "r": ["un affrètement au voyage, constaté par une charte-partie", "un contrat de groupage, constaté par un House B/L", "un affrètement coque nue, constaté par un connaissement", "un transport de ligne régulière, constaté par un Master B/L"], "b": 0, "e": "L'affrètement au voyage met un navire à disposition pour un trajet déterminé. Dans l'affrètement coque nue, l'affréteur devrait fournir lui-même l'équipage.", "u": false},
+  {"q": "Une cotation maritime est établie aux conditions FIO (Free In and Out). Le client doit prévoir en plus du fret :", "r": ["les frais de chargement et de déchargement", "les frais de chargement uniquement", "les frais de déchargement uniquement", "aucuns frais de manutention, ils sont inclus"], "b": 0, "e": "Avec la clause FIO, le chargement et le déchargement ne sont pas compris dans le fret. Ils restent à la charge de la marchandise.", "u": false},
+  {"q": "Un exportateur remplit un conteneur dans son usine pour trois acheteurs de la région de Montréal. Le conteneur est vidé au port d'arrivée, puis chaque acheteur retire son lot. Il s'agit d'un envoi :", "r": ["FCL/LCL", "LCL/FCL", "FCL/FCL", "LCL/LCL"], "b": 0, "e": "Au départ, un seul expéditeur remplit le conteneur complet : FCL. À l'arrivée, le conteneur est vidé pour plusieurs destinataires : LCL.", "u": false},
+  {"q": "Un exportateur souhaite un seul contrat et un seul responsable, de son usine jusqu'à l'entrepôt de son client. Il demande :", "r": ["un connaissement de transport combiné (CT B/L)", "un connaissement de port à port", "une charte-partie au voyage", "un reçu de bord (mate's receipt)"], "b": 0, "e": "Le CT B/L couvre l'ensemble du trajet, y compris les parcours terrestres avant et après la mer. Le connaissement de port à port ne couvre que la partie maritime.", "u": false}
+];
+const POINTS = 2, LETTRES = ["A","B","C","D"];
+let ordre = [], i = 0, score = 0;
+const zone = document.getElementById("zone");
+
+function melange(t) { for (let k = t.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [t[k], t[j]] = [t[j], t[k]]; } return t; }
+
+function demarrer() {
+  ordre = melange(QUESTIONS.map((q, k) => {
+    const idx = melange([0, 1, 2, 3]);
+    return { q: q.q, e: q.e, u: q.u, r: idx.map(n => q.r[n]), b: idx.indexOf(q.b) };
+  }));
+  i = 0; score = 0; afficher();
+}
+
+function afficher() {
+  const Q = ordre[i], n = ordre.length;
+  zone.innerHTML = `
+    <div class="progres"><span>Question ${i + 1} / ${n}</span><span>${score} / ${n * POINTS} points</span></div>
+    <div class="barre"><div style="width:${(i / n) * 100}%"></div></div>
+    <p class="question"></p>
+    <div class="choix"></div>
+    <div class="retour"><div class="titre"></div><div class="exp"></div></div>
+    <div class="actions"><button class="btn" id="suivant" hidden>${i + 1 < n ? "Question suivante" : "Voir mon résultat"}</button></div>`;
+  zone.querySelector(".question").textContent = Q.q;
+  const choix = zone.querySelector(".choix");
+  Q.r.forEach((txt, k) => {
+    const b = document.createElement("button");
+    b.innerHTML = `<span class="l">${LETTRES[k]}.</span><span></span>`;
+    b.lastChild.textContent = txt;
+    b.onclick = () => repondre(k);
+    choix.appendChild(b);
+  });
+}
+
+function repondre(k) {
+  const Q = ordre[i], btns = zone.querySelectorAll(".choix button"), ret = zone.querySelector(".retour");
+  btns.forEach(b => b.disabled = true);
+  btns[Q.b].classList.add("ok");
+  if (k === Q.b) {
+    score += POINTS;
+    ret.className = "retour okk";
+  } else {
+    btns[k].classList.add("ko");
+    ret.className = "retour ko";
+  }
+  const faux = (k !== Q.b);
+  ret.querySelector(".titre").textContent = faux ? "Mauvaise réponse" : "";
+  ret.querySelector(".exp").textContent = Q.e;
+  if (faux || Q.u) ret.style.display = "block";
+  zone.querySelector(".progres span:last-child").textContent = `${score} / ${ordre.length * POINTS} points`;
+  const s = document.getElementById("suivant");
+  s.hidden = false;
+  s.onclick = () => { i++; i < ordre.length ? afficher() : resultat(); };
+}
+
+function resultat() {
+  const total = ordre.length * POINTS, pct = score / total;
+  const msg = pct >= 0.8 ? "Très bon résultat, vous maîtrisez le transport maritime."
+            : pct >= 0.5 ? "Résultat correct. Relisez le cours sur les points où vous vous êtes trompé."
+            : "Résultat insuffisant. Reprenez le cours « Le transport maritime » avant de recommencer.";
+  zone.innerHTML = `
+    <div class="barre"><div style="width:100%"></div></div>
+    <div class="resultat">
+      <div class="score">${score}</div><div class="sur">sur ${total} points</div>
+      <div class="msg">${msg}</div>
+      <button class="btn" id="recommencer">Recommencer le QCM</button>
+    </div>`;
+  document.getElementById("recommencer").onclick = demarrer;
+}
+
+demarrer();
+
+const cadre = document.querySelector(".wrap");
+function envoyerHauteur() { parent.postMessage({ type: "lt-qcm-hauteur", hauteur: Math.ceil(cadre.getBoundingClientRect().height) + 4 }, "*"); }
+new ResizeObserver(envoyerHauteur).observe(cadre);
+envoyerHauteur();
+</script>
+</body>
+</html>
